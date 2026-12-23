@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7a1825" />
+  <meta name="theme-color" content="#0d1424" />
   <title>❄️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +14,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Tuyết lạnh rơi nhẹ liên tục -->
+  <!-- Nền 3D tuyết rơi tầng sâu phía sau thiệp -->
+  <canvas id="snow-bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Tuyết 3D tầng gần rơi phía trước -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- GIAI ĐOẠN 1: Nền cành thông & nơ nhung thật + Phong bì đỏ nhung viền ren thật -->
@@ -38,8 +41,8 @@
   <!-- GIAI ĐOẠN 2: Canvas hiệu ứng hoa thật bung nở -->
   <canvas id="bloom-canvas" aria-hidden="true"></canvas>
 
-  <!-- GIAI ĐOẠN 3: Bên trong vẫn giữ nguyên bố cục, mở thư đỏ ren trắng & giữ nguyên các ảnh -->
-  <section id="letter-stage" class="stage snowy-pink-bg stage--backstage" aria-hidden="true">
+  <!-- GIAI ĐOẠN 3: Nền 3D tuyết rơi đêm đông lãng mạn -->
+  <section id="letter-stage" class="stage winter-3d-bg stage--backstage" aria-hidden="true">
     <div class="memory-desk">
       <!-- CỘT TRÁI: Tiêu đề 21/11 + Thư - Hoa - Khăn -->
       <aside class="side-memories side-memories--left" aria-label="21/11 - Thư, Hoa và Khăn">

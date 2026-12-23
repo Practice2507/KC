@@ -1,4 +1,7 @@
 (() => {
+  const snowBgCanvas = document.getElementById("snow-bg-canvas");
+  const snowBgCtx = snowBgCanvas.getContext("2d");
+
   const snowCanvas = document.getElementById("snow-canvas");
   const snowCtx = snowCanvas.getContext("2d");
 
@@ -81,12 +84,64 @@
   let vw = window.innerWidth;
   let vh = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let bgSkyCache = null;
+
+  function buildWinterBackdropCache() {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.floor(vw * dpr));
+    c.height = Math.max(1, Math.floor(vh * dpr));
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Bầu trời đêm đông có chiều sâu 3D (xanh đêm -> tím sương hồng ấm -> chân trời tuyết)
+    const sky = ctx.createLinearGradient(0, 0, 0, vh);
+    sky.addColorStop(0, "#070c19");
+    sky.addColorStop(0.38, "#121b33");
+    sky.addColorStop(0.75, "#23192e");
+    sky.addColorStop(1, "#16192c");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Dải cực quang hồng bạc nhẹ nhàng phía xa
+    const aurora = ctx.createRadialGradient(vw * 0.5, vh * 0.36, 10, vw * 0.5, vh * 0.36, Math.max(vw, vh) * 0.65);
+    aurora.addColorStop(0, "rgba(214, 134, 168, 0.16)");
+    aurora.addColorStop(0.45, "rgba(116, 152, 224, 0.08)");
+    aurora.addColorStop(1, "rgba(10, 15, 30, 0)");
+    ctx.fillStyle = aurora;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Đồi tuyết xa mờ ở chân trời dưới
+    ctx.fillStyle = "rgba(28, 38, 62, 0.55)";
+    ctx.beginPath();
+    ctx.moveTo(0, vh * 0.88);
+    ctx.quadraticCurveTo(vw * 0.28, vh * 0.82, vw * 0.55, vh * 0.89);
+    ctx.quadraticCurveTo(vw * 0.82, vh * 0.94, vw, vh * 0.86);
+    ctx.lineTo(vw, vh);
+    ctx.lineTo(0, vh);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(42, 54, 84, 0.42)";
+    ctx.beginPath();
+    ctx.moveTo(0, vh * 0.93);
+    ctx.quadraticCurveTo(vw * 0.38, vh * 0.88, vw * 0.72, vh * 0.94);
+    ctx.quadraticCurveTo(vw * 0.88, vh * 0.96, vw, vh * 0.91);
+    ctx.lineTo(vw, vh);
+    ctx.lineTo(0, vh);
+    ctx.closePath();
+    ctx.fill();
+
+    bgSkyCache = c;
+  }
 
   function applyCanvasSize() {
     vw = window.innerWidth;
     vh = window.innerHeight;
-    // Giới hạn DPR <= 1.75 trên màn nhỏ để animation 60fps mượt trên điện thoại
     dpr = vw < 640 ? Math.min(window.devicePixelRatio || 1, 1.75) : Math.min(window.devicePixelRatio || 1, 2);
+
+    snowBgCanvas.width = vw * dpr;
+    snowBgCanvas.height = vh * dpr;
+    snowBgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     snowCanvas.width = vw * dpr;
     snowCanvas.height = vh * dpr;
@@ -95,13 +150,14 @@
     bloomCanvas.width = vw * dpr;
     bloomCanvas.height = vh * dpr;
     bloomCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    buildWinterBackdropCache();
   }
 
   applyCanvasSize();
   window.addEventListener("resize", () => {
     const nw = window.innerWidth;
     const nh = window.innerHeight;
-    // Tránh reset canvas khi thanh địa chỉ điện thoại thu gọn/mở rộng lúc cuộn
     if (Math.abs(nw - vw) > 4 || Math.abs(nh - vh) > 75) {
       applyCanvasSize();
     }
@@ -111,60 +167,253 @@
   });
 
   /* =========================================================
-     1. TUYẾT RƠI NHẸ TRÊN NỀN TRẮNG - HỒNG
+     1. HỆ THỐNG TUYẾT RƠI 3D PHỐI CẢNH ĐA TẦNG + BOKEH
   ========================================================= */
-  const SNOW_COUNT = Math.min(125, Math.floor((vw * vh) / 9800) + 45);
-  const snowflakes = [];
+  const FOV = 460;
+  let camTargetX = 0;
+  let camTargetY = 0;
+  let camX = 0;
+  let camY = 0;
 
-  function createFlake(randomY = false) {
-    const depth = Math.random();
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "mouse") {
+        camTargetX = (e.clientX / vw - 0.5) * 90;
+        camTargetY = (e.clientY / vh - 0.5) * 50;
+      }
+    },
+    { passive: true }
+  );
+
+  // Sprite tinh thể tuyết 6 cánh sắc nét (cho xoay 3D)
+  const crystalSprite = (() => {
+    const s = 64;
+    const c = document.createElement("canvas");
+    c.width = s;
+    c.height = s;
+    const ctx = c.getContext("2d");
+    const cx = s / 2;
+    const cy = s / 2;
+
+    const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28);
+    glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    glow.addColorStop(0.5, "rgba(215, 232, 255, 0.35)");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((i * Math.PI) / 3);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -21);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(-5, -16);
+      ctx.moveTo(0, -11);
+      ctx.lineTo(5, -16);
+      ctx.moveTo(0, -16);
+      ctx.lineTo(-3.5, -19.5);
+      ctx.moveTo(0, -16);
+      ctx.lineTo(3.5, -19.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return c;
+  })();
+
+  // Sprite hạt tuyết bokeh mềm mượt
+  const bokehSprite = (() => {
+    const s = 48;
+    const c = document.createElement("canvas");
+    c.width = s;
+    c.height = s;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(24, 24, 1, 24, 24, 22);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+    g.addColorStop(0.45, "rgba(242, 246, 255, 0.55)");
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(24, 24, 22, 0, Math.PI * 2);
+    ctx.fill();
+    return c;
+  })();
+
+  // Ngôi sao lấp lánh & đốm đèn bokeh nền trời
+  const bgStars = Array.from({ length: 55 }, () => ({
+    x: Math.random(),
+    y: Math.random() * 0.8,
+    r: 0.7 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.015 + Math.random() * 0.025,
+  }));
+
+  const bgBokehOrbs = Array.from({ length: 18 }, (_, i) => ({
+    x: Math.random() * 1.2 - 0.1,
+    y: Math.random() * 1.1 - 0.05,
+    r: 18 + Math.random() * 44,
+    vx: (Math.random() - 0.5) * 0.00018,
+    vy: -0.00012 - Math.random() * 0.00018,
+    phase: Math.random() * Math.PI * 2,
+    color: i % 3 === 0 ? "255, 198, 218" : i % 3 === 1 ? "255, 224, 165" : "180, 210, 255",
+    alpha: 0.05 + Math.random() * 0.09,
+  }));
+
+  function create3DFlake(isFar, randomY = true) {
+    const spreadX = vw * 2.2;
+    const spreadY = vh * 1.6;
+    const z = isFar ? 580 + Math.random() * 900 : 75 + Math.random() * 505;
     return {
-      x: Math.random() * vw,
-      y: randomY ? Math.random() * vh : -15,
-      r: 1.4 + depth * 3.2,
-      vy: 0.45 + depth * 1.1,
-      vx: (Math.random() - 0.5) * 0.4,
-      swayAmp: 0.3 + depth * 0.75,
-      swayFreq: 0.008 + Math.random() * 0.014,
+      isFar,
+      isCrystal: !isFar && z > 195 && Math.random() < 0.42,
+      x: (Math.random() - 0.5) * spreadX + vw * 0.5,
+      y: randomY ? (Math.random() - 0.5) * spreadY + vh * 0.5 : -vh * 0.6,
+      z,
+      baseSize: isFar ? 5 + Math.random() * 5 : z < 195 ? 20 + Math.random() * 20 : 12 + Math.random() * 12,
+      vy: isFar ? 0.55 + Math.random() * 0.8 : 0.85 + Math.random() * 1.4,
+      vz: (Math.random() - 0.5) * 0.45,
+      swayFreq: 0.008 + Math.random() * 0.015,
+      swayAmp: 0.4 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.45 + depth * 0.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.025,
+      tilt: Math.random() * Math.PI * 2,
+      vTilt: 0.015 + Math.random() * 0.025,
+      alpha: isFar ? 0.25 + Math.random() * 0.4 : z < 195 ? 0.28 + Math.random() * 0.35 : 0.55 + Math.random() * 0.4,
     };
   }
 
-  for (let i = 0; i < SNOW_COUNT; i++) {
-    snowflakes.push(createFlake(true));
-  }
+  const FAR_COUNT = vw < 640 ? 90 : 145;
+  const NEAR_COUNT = vw < 640 ? 60 : 95;
+  const farFlakes = Array.from({ length: FAR_COUNT }, () => create3DFlake(true, true));
+  const nearFlakes = Array.from({ length: NEAR_COUNT }, () => create3DFlake(false, true));
 
-  function renderSnow() {
-    snowCtx.clearRect(0, 0, vw, vh);
+  function stepAndDraw3DFlake(ctx, f, windX, centerX, centerY) {
+    f.phase += f.swayFreq;
+    f.rot += f.vRot;
+    f.tilt += f.vTilt;
 
-    for (const f of snowflakes) {
-      f.phase += f.swayFreq;
-      f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
-      f.y += f.vy;
+    f.x += windX + Math.sin(f.phase) * f.swayAmp;
+    f.y += f.vy;
+    f.z += f.vz;
 
-      if (f.y > vh + 12) {
-        f.y = -12;
-        f.x = Math.random() * vw;
-      }
-      if (f.x > vw + 12) f.x = -12;
-      if (f.x < -12) f.x = vw + 12;
-
-      const grad = snowCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
-      grad.addColorStop(0.7, `rgba(255, 240, 246, ${f.alpha * 0.75})`);
-      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-      snowCtx.fillStyle = grad;
-      snowCtx.beginPath();
-      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      snowCtx.fill();
+    if (f.isFar) {
+      if (f.z < 580) f.z = 1480;
+      if (f.z > 1480) f.z = 580;
+    } else {
+      if (f.z < 65) f.z = 580;
+      if (f.z > 580) f.z = 65;
     }
 
-    requestAnimationFrame(renderSnow);
+    const scale = FOV / (FOV + f.z);
+    const sx = centerX + (f.x - centerX + camX) * scale;
+    const sy = centerY + (f.y - centerY + camY) * scale;
+
+    if (sy > vh + 45) {
+      f.y = centerY - (vh * 0.68) / scale;
+      f.x = centerX + ((Math.random() - 0.5) * vw * 1.6) / scale;
+      return;
+    }
+    if (sx < -60) f.x += (vw + 120) / scale;
+    if (sx > vw + 60) f.x -= (vw + 120) / scale;
+    if (sy < -60) return;
+
+    const size = f.baseSize * scale;
+    if (size < 0.8) return;
+
+    ctx.save();
+    ctx.globalAlpha = f.alpha;
+    ctx.translate(sx, sy);
+
+    if (f.isCrystal) {
+      ctx.rotate(f.rot);
+      // Co dãn theo cos để tạo cảm giác tinh thể tuyết lật xoay 3D thật
+      ctx.scale(Math.max(0.22, Math.abs(Math.cos(f.tilt))), 1);
+      ctx.drawImage(crystalSprite, -size / 2, -size / 2, size, size);
+    } else {
+      ctx.drawImage(bokehSprite, -size / 2, -size / 2, size, size);
+    }
+
+    ctx.restore();
   }
 
-  requestAnimationFrame(renderSnow);
+  let snowTime = 0;
+  function renderSnow3D() {
+    snowTime += 0.016;
+    const centerX = vw * 0.5;
+    const centerY = vh * 0.5;
+
+    // Đưa camera lắc nhẹ tự nhiên trên mobile hoặc bám theo chuột trên máy tính
+    const autoSwayX = Math.sin(snowTime * 0.45) * 18;
+    const autoSwayY = Math.cos(snowTime * 0.35) * 10;
+    camX += (camTargetX + autoSwayX - camX) * 0.04;
+    camY += (camTargetY + autoSwayY - camY) * 0.04;
+
+    const windX = Math.sin(snowTime * 0.32) * 0.55;
+
+    // TẦNG NỀN 3D PHÍA SAU (#snow-bg-canvas)
+    if (bgSkyCache) {
+      snowBgCtx.drawImage(bgSkyCache, 0, 0, vw, vh);
+    } else {
+      snowBgCtx.clearRect(0, 0, vw, vh);
+    }
+
+    for (const s of bgStars) {
+      s.phase += s.speed;
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+      snowBgCtx.fillStyle = `rgba(240, 245, 255, ${a})`;
+      snowBgCtx.beginPath();
+      snowBgCtx.arc(s.x * vw + camX * 0.06, s.y * vh + camY * 0.06, s.r, 0, Math.PI * 2);
+      snowBgCtx.fill();
+    }
+
+    for (const orb of bgBokehOrbs) {
+      orb.x += orb.vx;
+      orb.y += orb.vy;
+      orb.phase += 0.015;
+      if (orb.y < -0.15) orb.y = 1.15;
+      if (orb.x < -0.15) orb.x = 1.15;
+      if (orb.x > 1.15) orb.x = -0.15;
+
+      const ox = orb.x * vw + camX * 0.14;
+      const oy = orb.y * vh + camY * 0.14;
+      const pulseAlpha = orb.alpha * (0.75 + 0.25 * Math.sin(orb.phase));
+      const g = snowBgCtx.createRadialGradient(ox, oy, 0, ox, oy, orb.r);
+      g.addColorStop(0, `rgba(${orb.color}, ${pulseAlpha})`);
+      g.addColorStop(0.6, `rgba(${orb.color}, ${pulseAlpha * 0.4})`);
+      g.addColorStop(1, `rgba(${orb.color}, 0)`);
+      snowBgCtx.fillStyle = g;
+      snowBgCtx.beginPath();
+      snowBgCtx.arc(ox, oy, orb.r, 0, Math.PI * 2);
+      snowBgCtx.fill();
+    }
+
+    for (const f of farFlakes) {
+      stepAndDraw3DFlake(snowBgCtx, f, windX * 0.6, centerX, centerY);
+    }
+
+    // TẦNG TUYẾT 3D TRUNG & GẦN PHÍA TRƯỚC (#snow-canvas)
+    snowCtx.clearRect(0, 0, vw, vh);
+    for (const f of nearFlakes) {
+      stepAndDraw3DFlake(snowCtx, f, windX, centerX, centerY);
+    }
+
+    requestAnimationFrame(renderSnow3D);
+  }
+
+  requestAnimationFrame(renderSnow3D);
 
   /* =========================================================
      2. TẢI 4 BÔNG HOA THẬT NỀN TRONG SUỐT
@@ -244,13 +493,33 @@
     return window.innerWidth <= 1024 || window.matchMedia("(pointer: coarse)").matches;
   }
 
+  function isIOSWebBrowser() {
+    const ua = navigator.userAgent || "";
+    const isIOS = /iP(hone|ad|od)/i.test(ua);
+    const isRestrictedInApp = /FBAN|FBAV|Instagram|Zalo|Line|TikTok/i.test(ua);
+    return isIOS && !isRestrictedInApp;
+  }
+
+  function primeAudioSilentlyForIOS() {
+    if (!ytPlayer || !ytReady) return;
+    ytPlayer.mute();
+    ytPlayer.seekTo(START_AT_SECONDS, true);
+    ytPlayer.playVideo();
+    setTimeout(() => {
+      if (isAnimating && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+        ytPlayer.pauseVideo();
+        ytPlayer.seekTo(START_AT_SECONDS, true);
+      }
+    }, 150);
+  }
+
   function startFlowerTransition() {
     if (isAnimating) return;
     isAnimating = true;
 
-    // Trên desktop phát nhạc ngay lúc bấm; trên mobile chờ animation xong để video không che mất hoa
-    if (!isMobileLike()) {
-      startMusicFromUserClick();
+    // Trên iOS Safari, mở khóa âm thanh lặng lẽ trong lúc chạm để sau animation tự phát được
+    if (isIOSWebBrowser()) {
+      primeAudioSilentlyForIOS();
     }
 
     const rect = openBtn.getBoundingClientRect();
@@ -261,6 +530,7 @@
     buildOrganicBlooms(originX, originY);
 
     let switchedStage = false;
+    let musicStarted = false;
     bloomStart = performance.now();
 
     const COVER_TIME = 3000;
@@ -289,6 +559,19 @@
         landingStage.setAttribute("aria-hidden", "true");
         letterStage.classList.add("stage--active");
         letterStage.setAttribute("aria-hidden", "false");
+
+        // Sau đúng 3 giây kể từ khi ấn thư thì tự động phát nhạc từ 1:26
+        if (!musicStarted) {
+          musicStarted = true;
+          startMusicFromUserClick();
+          if (isMobileLike()) {
+            setTimeout(() => {
+              if (!isPlaying && musicStatusNote.hidden) {
+                showMusicNote("Chạm ▶ để bật nhạc từ 1:26");
+              }
+            }, 1100);
+          }
+        }
       }
 
       for (const b of blooms) {
@@ -330,17 +613,6 @@
       } else {
         bloomCtx.clearRect(0, 0, vw, vh);
         isAnimating = false;
-        if (isMobileLike() || pendingPlay) {
-          pendingPlay = false;
-          startMusicFromUserClick();
-          if (isMobileLike()) {
-            setTimeout(() => {
-              if (!isPlaying && musicStatusNote.hidden) {
-                showMusicNote("Chạm ▶ để bật nhạc từ 1:26");
-              }
-            }, 900);
-          }
-        }
       }
     }
 
@@ -508,7 +780,7 @@
           seekSlider.max = String(Math.floor(dur));
           timeTotalEl.textContent = formatTime(dur);
           syncPlayerProgress();
-          if (pendingPlay && !isMobileLike()) {
+          if (pendingPlay && letterStage.classList.contains("stage--active")) {
             pendingPlay = false;
             ytPlayer.unMute();
             ytPlayer.setVolume(100);
