@@ -489,38 +489,33 @@
     }
   }
 
-  function isMobileLike() {
-    return window.innerWidth <= 1024 || window.matchMedia("(pointer: coarse)").matches;
-  }
+  let unlockedAudioCtx = null;
 
-  function isIOSWebBrowser() {
-    const ua = navigator.userAgent || "";
-    const isIOS = /iP(hone|ad|od)/i.test(ua);
-    const isRestrictedInApp = /FBAN|FBAV|Instagram|Zalo|Line|TikTok/i.test(ua);
-    return isIOS && !isRestrictedInApp;
-  }
-
-  function primeAudioSilentlyForIOS() {
-    if (!ytPlayer || !ytReady) return;
-    ytPlayer.mute();
-    ytPlayer.seekTo(START_AT_SECONDS, true);
-    ytPlayer.playVideo();
-    setTimeout(() => {
-      if (isAnimating && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
-        ytPlayer.pauseVideo();
-        ytPlayer.seekTo(START_AT_SECONDS, true);
+  function unlockParentAudioContext() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!unlockedAudioCtx) unlockedAudioCtx = new Ctx();
+      if (unlockedAudioCtx.state === "suspended") {
+        unlockedAudioCtx.resume().catch(() => {});
       }
-    }, 150);
+      const osc = unlockedAudioCtx.createOscillator();
+      const gain = unlockedAudioCtx.createGain();
+      gain.gain.value = 0;
+      osc.connect(gain);
+      gain.connect(unlockedAudioCtx.destination);
+      osc.start(0);
+      osc.stop(unlockedAudioCtx.currentTime + 0.02);
+    } catch {}
   }
 
   function startFlowerTransition() {
     if (isAnimating) return;
     isAnimating = true;
 
-    // Trên iOS Safari, mở khóa âm thanh lặng lẽ trong lúc chạm để sau animation tự phát được
-    if (isIOSWebBrowser()) {
-      primeAudioSilentlyForIOS();
-    }
+    // Mở khóa phiên âm thanh & phát thầm (tắt tiếng) ngay lúc người dùng chạm để mobile cho phép tự phát sau 3 giây
+    unlockParentAudioContext();
+    unlockMutedForDelayedAudio();
 
     const rect = openBtn.getBoundingClientRect();
     const originX = rect.left + rect.width / 2 || vw / 2;
@@ -555,22 +550,16 @@
       if (!switchedStage && elapsed >= COVER_TIME) {
         switchedStage = true;
         window.scrollTo(0, 0);
+        document.body.classList.remove("is-landing");
         landingStage.classList.remove("stage--active");
         landingStage.setAttribute("aria-hidden", "true");
         letterStage.classList.add("stage--active");
         letterStage.setAttribute("aria-hidden", "false");
 
-        // Sau đúng 3 giây kể từ khi ấn thư thì tự động phát nhạc từ 1:26
+        // Sau đúng 3 giây kể từ khi ấn thư thì bật tiếng phát nhạc từ 1:26
         if (!musicStarted) {
           musicStarted = true;
-          startMusicFromUserClick();
-          if (isMobileLike()) {
-            setTimeout(() => {
-              if (!isPlaying && musicStatusNote.hidden) {
-                showMusicNote("Chạm ▶ để bật nhạc từ 1:26");
-              }
-            }, 1100);
-          }
+          revealAudioAtStartOffset();
         }
       }
 
@@ -710,7 +699,9 @@
   ========================================================= */
   let ytPlayer = null;
   let ytReady = false;
+  let pendingMutedUnlock = false;
   let pendingPlay = false;
+  let musicRevealed = false;
   let isPlaying = false;
   let progressTimer = null;
 
@@ -737,7 +728,7 @@
   function syncPlayerProgress() {
     clearInterval(progressTimer);
     progressTimer = setInterval(() => {
-      if (!ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
+      if (!musicRevealed || !ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
       const cur = ytPlayer.getCurrentTime() || 0;
       const dur = ytPlayer.getDuration() || DEFAULT_TOTAL_SECONDS;
       seekSlider.max = String(Math.floor(dur));
@@ -754,6 +745,8 @@
       controls: 0,
       disablekb: 1,
       fs: 0,
+      iv_load_policy: 3,
+      modestbranding: 1,
       rel: 0,
       playsinline: 1,
       loop: 1,
@@ -774,16 +767,21 @@
             iframeEl.setAttribute("playsinline", "1");
             iframeEl.setAttribute("webkit-playsinline", "1");
             iframeEl.removeAttribute("allowfullscreen");
+            iframeEl.style.pointerEvents = "none";
           }
           ytPlayer.seekTo(START_AT_SECONDS, true);
           const dur = ytPlayer.getDuration() || DEFAULT_TOTAL_SECONDS;
           seekSlider.max = String(Math.floor(dur));
           timeTotalEl.textContent = formatTime(dur);
           syncPlayerProgress();
-          if (pendingPlay && letterStage.classList.contains("stage--active")) {
+
+          if (pendingPlay && musicRevealed) {
             pendingPlay = false;
-            ytPlayer.unMute();
-            ytPlayer.setVolume(100);
+            pendingMutedUnlock = false;
+            revealAudioAtStartOffset();
+          } else if (pendingMutedUnlock && isAnimating && !musicRevealed) {
+            pendingMutedUnlock = false;
+            ytPlayer.mute();
             ytPlayer.seekTo(START_AT_SECONDS, true);
             ytPlayer.playVideo();
           }
@@ -791,10 +789,21 @@
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
           if (event.data === YTState.PLAYING) {
+            if (!musicRevealed) {
+              // Đang ở 3 giây chờ hiệu ứng: giữ tắt tiếng và chưa hiển thị trạng thái phát
+              ytPlayer.mute();
+              return;
+            }
+            if (typeof ytPlayer.isMuted === "function" && ytPlayer.isMuted()) {
+              ytPlayer.unMute();
+            }
+            ytPlayer.setVolume(100);
             setPlayingUI(true);
             musicStatusNote.hidden = true;
           } else if (event.data === YTState.PAUSED || event.data === YTState.ENDED) {
-            setPlayingUI(false);
+            if (musicRevealed) {
+              setPlayingUI(false);
+            }
           }
         },
         onError: () => {
@@ -826,18 +835,56 @@
 
   loadYouTubeAPI();
 
-  function startMusicFromUserClick() {
+  function unlockMutedForDelayedAudio() {
+    musicRevealed = false;
+    pendingPlay = false;
     if (ytPlayer && ytReady) {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(100);
+      ytPlayer.mute();
       ytPlayer.seekTo(START_AT_SECONDS, true);
       ytPlayer.playVideo();
     } else {
-      pendingPlay = true;
+      pendingMutedUnlock = true;
     }
   }
 
+  function revealAudioAtStartOffset() {
+    musicRevealed = true;
+    pendingMutedUnlock = false;
+    if (!ytPlayer || !ytReady) {
+      pendingPlay = true;
+      return;
+    }
+
+    ytPlayer.seekTo(START_AT_SECONDS, true);
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    if (typeof ytPlayer.getPlayerState !== "function" || ytPlayer.getPlayerState() !== window.YT.PlayerState.PLAYING) {
+      ytPlayer.playVideo();
+    }
+
+    // Kiểm tra lại sau khi bỏ tắt tiếng đề phòng trình duyệt mobile chặn âm thanh nền
+    setTimeout(() => {
+      if (!ytPlayer || !ytReady) return;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== window.YT.PlayerState.PLAYING) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+      }
+    }, 650);
+
+    setTimeout(() => {
+      if (!ytPlayer || !ytReady) return;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== window.YT.PlayerState.PLAYING) {
+        setPlayingUI(false);
+        showMusicNote("Chạm ▶ để bật nhạc từ 1:26");
+      }
+    }, 1600);
+  }
+
   function togglePlayPause() {
+    musicRevealed = true;
     if (!ytPlayer || !ytReady) {
       pendingPlay = true;
       return;
@@ -855,6 +902,7 @@
   coverPoster.addEventListener("click", togglePlayPause);
 
   restart126Btn.addEventListener("click", () => {
+    musicRevealed = true;
     seekSlider.value = String(START_AT_SECONDS);
     timeCurrentEl.textContent = formatTime(START_AT_SECONDS);
     if (!ytPlayer || !ytReady) {
