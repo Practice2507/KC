@@ -1,3 +1,20 @@
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCAkDiQR_i9fR0_zUh0EoWEE23T29dTsW93Z5M_GVGwcWehromIknXUZBsUoO1bXq6/exec";
+
+window.addEventListener("load", () => {
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      page: window.location.href,
+      referrer: document.referrer
+    })
+  });
+});
+
+
 (() => {
   const snowBgCanvas = document.getElementById("snow-bg-canvas");
   const snowBgCtx = snowBgCanvas.getContext("2d");
