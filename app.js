@@ -240,12 +240,18 @@
     }
   }
 
+  function isMobileLike() {
+    return window.innerWidth <= 1024 || window.matchMedia("(pointer: coarse)").matches;
+  }
+
   function startFlowerTransition() {
     if (isAnimating) return;
     isAnimating = true;
 
-    // Kích hoạt phát nhạc ngay trong sự kiện click để trình duyệt cho phép có tiếng
-    startMusicFromUserClick();
+    // Trên desktop phát nhạc ngay lúc bấm; trên mobile chờ animation xong để video không che mất hoa
+    if (!isMobileLike()) {
+      startMusicFromUserClick();
+    }
 
     const rect = openBtn.getBoundingClientRect();
     const originX = rect.left + rect.width / 2 || vw / 2;
@@ -324,6 +330,17 @@
       } else {
         bloomCtx.clearRect(0, 0, vw, vh);
         isAnimating = false;
+        if (isMobileLike() || pendingPlay) {
+          pendingPlay = false;
+          startMusicFromUserClick();
+          if (isMobileLike()) {
+            setTimeout(() => {
+              if (!isPlaying && musicStatusNote.hidden) {
+                showMusicNote("Chạm ▶ để bật nhạc từ 1:26");
+              }
+            }, 900);
+          }
+        }
       }
     }
 
@@ -442,7 +459,7 @@
     isPlaying = playing;
     eqBars.classList.toggle("is-playing", playing);
     playIcon.textContent = playing ? "❚❚" : "▶";
-    coverPoster.classList.toggle("is-hidden", playing);
+    coverPoster.parentElement.classList.toggle("is-playing", playing);
   }
 
   function syncPlayerProgress() {
@@ -462,7 +479,9 @@
     const playerVars = {
       start: START_AT_SECONDS,
       autoplay: 0,
-      controls: 1,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
       rel: 0,
       playsinline: 1,
       loop: 1,
@@ -478,12 +497,18 @@
       events: {
         onReady: () => {
           ytReady = true;
+          const iframeEl = typeof ytPlayer.getIframe === "function" ? ytPlayer.getIframe() : null;
+          if (iframeEl) {
+            iframeEl.setAttribute("playsinline", "1");
+            iframeEl.setAttribute("webkit-playsinline", "1");
+            iframeEl.removeAttribute("allowfullscreen");
+          }
           ytPlayer.seekTo(START_AT_SECONDS, true);
           const dur = ytPlayer.getDuration() || DEFAULT_TOTAL_SECONDS;
           seekSlider.max = String(Math.floor(dur));
           timeTotalEl.textContent = formatTime(dur);
           syncPlayerProgress();
-          if (pendingPlay) {
+          if (pendingPlay && !isMobileLike()) {
             pendingPlay = false;
             ytPlayer.unMute();
             ytPlayer.setVolume(100);
@@ -540,7 +565,7 @@
     }
   }
 
-  playPauseBtn.addEventListener("click", () => {
+  function togglePlayPause() {
     if (!ytPlayer || !ytReady) {
       pendingPlay = true;
       return;
@@ -552,7 +577,10 @@
       ytPlayer.setVolume(100);
       ytPlayer.playVideo();
     }
-  });
+  }
+
+  playPauseBtn.addEventListener("click", togglePlayPause);
+  coverPoster.addEventListener("click", togglePlayPause);
 
   restart126Btn.addEventListener("click", () => {
     seekSlider.value = String(START_AT_SECONDS);
@@ -573,5 +601,42 @@
     if (ytPlayer && ytReady) {
       ytPlayer.seekTo(val, true);
     }
+  });
+
+  /* =========================================================
+     6. LƯU CHỈNH SỬA THƯ CHÍNH & TIÊU ĐỀ CỘT TRÁI
+  ========================================================= */
+  const LETTER_STORAGE_KEY = "chip_2111_letter_content_v1";
+  const letterTitleEl = document.getElementById("letter-modal-title");
+  const letterBodyEl = document.getElementById("letter-modal-body");
+  const letterSignEl = document.getElementById("letter-modal-sign");
+  const leftTitleEl = document.querySelector(".left-custom-title");
+
+  try {
+    const savedLetter = JSON.parse(localStorage.getItem(LETTER_STORAGE_KEY) || "null");
+    if (savedLetter) {
+      if (savedLetter.title) letterTitleEl.textContent = savedLetter.title;
+      if (savedLetter.bodyHtml) letterBodyEl.innerHTML = savedLetter.bodyHtml;
+      if (savedLetter.sign) letterSignEl.textContent = savedLetter.sign;
+      if (savedLetter.leftTitle) leftTitleEl.textContent = savedLetter.leftTitle;
+    }
+  } catch {}
+
+  function saveLetterEdits() {
+    try {
+      localStorage.setItem(
+        LETTER_STORAGE_KEY,
+        JSON.stringify({
+          title: letterTitleEl.textContent,
+          bodyHtml: letterBodyEl.innerHTML,
+          sign: letterSignEl.textContent,
+          leftTitle: leftTitleEl.textContent,
+        })
+      );
+    } catch {}
+  }
+
+  [letterTitleEl, letterBodyEl, letterSignEl, leftTitleEl].forEach((el) => {
+    if (el) el.addEventListener("input", saveLetterEdits);
   });
 })();

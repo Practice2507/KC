@@ -75,9 +75,9 @@ input {
   inset: 0;
   display: flex;
   overflow-y: auto;
-  opacity: 0.01;
+  opacity: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: -1;
   transition: opacity 0.65s ease;
 }
 
@@ -320,20 +320,20 @@ input {
   font-style: italic;
   font-size: 0.96rem;
   color: #5b484d;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
-.mini-letter-lines {
-  width: 82%;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.mini-letter-lines span {
-  display: block;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(132, 106, 112, 0.35), transparent);
+.mini-letter-preview {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.62rem, 1.05vw, 0.78rem);
+  line-height: 1.4;
+  color: #4f3d42;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
 }
 
 /* 3 ảnh bố trí đều bên phải túi phong bì: Ảnh mới -> Thang máy -> Photobooth */
@@ -494,10 +494,14 @@ input {
 
 .art-player-box #yt-player,
 .art-player-box iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   border: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .art-cover-poster {
@@ -507,13 +511,21 @@ input {
   height: 100%;
   object-fit: cover;
   display: block;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-  z-index: 2;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.6s ease;
 }
 
-.art-cover-poster.is-hidden {
-  opacity: 0;
+.art-cover-frame.is-playing .art-cover-poster {
+  transform: scale(1.03);
+}
+
+.art-cover-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(65, 22, 34, 0.25) 100%);
+  pointer-events: none;
+  z-index: 4;
 }
 
 .art-song-meta {
@@ -720,15 +732,21 @@ input {
 
 .modal-letter-editable {
   min-height: 160px;
+  max-height: 56vh;
+  overflow-y: auto;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.25rem;
-  line-height: 1.75;
+  font-size: 1.2rem;
+  line-height: 1.72;
   color: #3a2a2d;
   outline: none;
   text-align: left;
-  padding: 8px 6px;
+  padding: 12px 6px;
   border-top: 1px dashed rgba(198, 154, 82, 0.45);
   border-bottom: 1px dashed rgba(198, 154, 82, 0.45);
+}
+
+.modal-letter-editable p + p {
+  margin-top: 10px;
 }
 
 .modal-letter-editable:empty::before {
@@ -941,11 +959,13 @@ input {
 
   .mini-letter-sub {
     font-size: 0.78rem;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
-  .mini-letter-lines {
-    gap: 5px;
+  .mini-letter-preview {
+    font-size: 0.56rem;
+    line-height: 1.3;
+    -webkit-line-clamp: 3;
   }
 
   .photo-fan {
@@ -973,7 +993,7 @@ input {
   }
 
   .art-cover-frame {
-    height: 190px;
+    height: 200px;
   }
 
   .modal-close {
