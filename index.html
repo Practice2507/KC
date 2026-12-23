@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a1825" />
+  <title>21/11 • Thư Gửi Chip ❄️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Tuyết lạnh rơi nhẹ liên tục -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- GIAI ĐOẠN 1: Nền cành thông & nơ nhung thật + Phong bì đỏ nhung viền ren thật -->
+  <main id="landing-stage" class="stage christmas-velvet-bg stage--active">
+    <div class="closed-envelope-wrap">
+      <button
+        id="open-envelope-btn"
+        class="closed-envelope-btn"
+        type="button"
+        aria-label="Mở thư"
+      >
+        <img
+          src="assets/burgundy-lace-closed.png"
+          alt="Phong bì đỏ rượu viền ren trắng Giáng Sinh"
+          class="real-closed-envelope-img"
+        />
+      </button>
+    </div>
+  </main>
+
+  <!-- GIAI ĐOẠN 2: Canvas hiệu ứng hoa thật bung nở -->
+  <canvas id="bloom-canvas" aria-hidden="true"></canvas>
+
+  <!-- GIAI ĐOẠN 3: Bên trong vẫn giữ nguyên bố cục, mở thư đỏ ren trắng & giữ nguyên các ảnh -->
+  <section id="letter-stage" class="stage snowy-pink-bg stage--backstage" aria-hidden="true">
+    <div class="memory-desk">
+      <!-- CỘT TRÁI: Tiêu đề 21/11 + Thư - Hoa - Khăn -->
+      <aside class="side-memories side-memories--left" aria-label="21/11 - Thư, Hoa và Khăn">
+        <div
+          class="left-custom-title"
+          contenteditable="true"
+          spellcheck="false"
+        >21/11</div>
+
+        <button class="memory-polaroid tilt-left js-open-photo" data-index="3" type="button">
+          <div class="memory-img-wrap">
+            <img src="assets/memories/birthday-card.jpg" alt="Thiệp sinh nhật 21/11" />
+          </div>
+          <p class="memory-cap">Thư • 21/11</p>
+        </button>
+
+        <button class="memory-polaroid tilt-right-sm js-open-photo" data-index="4" type="button">
+          <div class="memory-img-wrap">
+            <img src="assets/memories/bouquet.jpg" alt="Bó hoa hồng phấn dưới ánh đèn" />
+          </div>
+          <p class="memory-cap">Hoa</p>
+        </button>
+
+        <button class="memory-polaroid tilt-left-sm js-open-photo" data-index="5" type="button">
+          <div class="memory-img-wrap">
+            <img src="assets/memories/scarf-gift.jpg" alt="Chiếc khăn thêu tên Kim Chi" />
+          </div>
+          <p class="memory-cap">Khăn • Kim Chi</p>
+        </button>
+      </aside>
+
+      <!-- TRUNG TÂM: PHONG BÌ ĐỎ NHUNG VIỀN REN MỞ RA (ẢNH THẬT CHI TIẾT) -->
+      <div class="open-envelope-scene">
+        <div class="real-open-envelope">
+          <img
+            src="assets/burgundy-lace-open.png"
+            alt="Phong bì đỏ rượu viền ren mở"
+            class="real-open-env-base"
+          />
+
+          <!-- Bức thư lồng bên trái trong túi phong bì -->
+          <button
+            id="open-letter-card-btn"
+            class="real-letter-insert"
+            type="button"
+            aria-label="Mở thư"
+          >
+            <div class="scallop-gold-frame">
+              <span class="ornament-top" aria-hidden="true">✦ ❄ ✦</span>
+              <p class="mini-letter-heading">21 / 11</p>
+              <p class="mini-letter-sub">Gửi Chip,</p>
+              <div class="mini-letter-lines" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- 3 bức ảnh bố trí đều bên phải trong túi phong bì: Ảnh mới -> Thang máy -> Photobooth -->
+          <div class="real-photos-insert">
+            <button
+              class="photo-fan photo-fan--1 js-open-photo"
+              data-index="0"
+              type="button"
+              aria-label="Xem ảnh 03/07/2025"
+            >
+              <div class="polaroid-img-wrap">
+                <img src="assets/memories/chip-smile.jpg" alt="Khoảnh khắc nắng chiều 03/07/2025" />
+              </div>
+            </button>
+
+            <button
+              class="photo-fan photo-fan--2 js-open-photo"
+              data-index="1"
+              type="button"
+              aria-label="Xem ảnh thang máy"
+            >
+              <div class="polaroid-img-wrap">
+                <img src="assets/memories/elevator-selfie.jpg" alt="Ảnh kỷ niệm thang máy" />
+              </div>
+            </button>
+
+            <button
+              class="photo-fan photo-fan--3 js-open-photo"
+              data-index="2"
+              type="button"
+              aria-label="Xem ảnh photobooth"
+            >
+              <span class="paperclip" aria-hidden="true"></span>
+              <div class="polaroid-img-wrap">
+                <img src="assets/memories/photobooth.jpg" alt="Ảnh photobooth hồi còn yêu" />
+              </div>
+            </button>
+          </div>
+
+          <!-- Mặt trước túi phong bì cắt đúng đường ren chữ V để thư và ảnh lọt bên trong -->
+          <img
+            src="assets/burgundy-lace-open.png"
+            alt=""
+            aria-hidden="true"
+            class="real-open-env-pocket"
+          />
+
+          <!-- Vùng bấm trên nơ ren trắng -->
+          <button
+            id="open-wax-seal-btn"
+            class="open-lace-bow-hotspot"
+            type="button"
+            aria-label="Nơ ren trắng"
+          ></button>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: TRÌNH PHÁT NHẠC NGHỆ THUẬT -->
+      <aside class="side-memories side-memories--right" aria-label="Trình phát nhạc">
+        <div class="art-music-card">
+          <div class="art-music-top">
+            <span class="art-music-tag">SOUNDTRACK • 21/11</span>
+            <div class="eq-bars" id="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="art-cover-frame art-player-box">
+            <div id="yt-player"></div>
+            <img
+              id="song-cover-poster"
+              class="art-cover-poster"
+              src="assets/song-cover.jpg"
+              alt="Dangrangto - hãy đến đây bên anh trong một chiều mùa thu..."
+            />
+          </div>
+
+          <div class="art-song-meta">
+            <h2 class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
+            <p class="art-song-artist">Dangrangto &amp; DONAL</p>
+          </div>
+
+          <div class="art-progress-wrap">
+            <input
+              id="seek-slider"
+              class="art-seek-slider"
+              type="range"
+              min="0"
+              max="216"
+              value="86"
+              aria-label="Tua thời gian bài hát"
+            />
+            <div class="art-time-row">
+              <span id="time-current">1:26</span>
+              <span id="time-total">3:36</span>
+            </div>
+          </div>
+
+          <div class="art-controls">
+            <button id="restart-126-btn" class="art-pill-btn" type="button" title="Phát lại từ 1:26">
+              ↺ 1:26
+            </button>
+            <button id="play-pause-btn" class="art-play-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">
+              <span id="play-icon">▶</span>
+            </button>
+          </div>
+
+          <p id="music-status-note" class="music-status-note" hidden></p>
+        </div>
+      </aside>
+    </div>
+
+    <div id="seal-toast" class="seal-toast" role="status" aria-live="polite">
+      ✦ Cảm ơn em vì tất cả những ký ức đẹp ✦
+    </div>
+  </section>
+
+  <!-- MODAL THƯ LỘNG LẪY -->
+  <div id="letter-modal" class="modal" hidden aria-modal="true" role="dialog" aria-label="Trang viết thư">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-dialog--letter">
+      <button class="modal-close" type="button" aria-label="Đóng thư">×</button>
+      <div class="modal-scallop-card">
+        <div class="modal-gold-border">
+          <p class="modal-letter-kicker">21 / 11 • HAPPY BIRTHDAY, CHIP</p>
+          <h2 class="modal-letter-title" contenteditable="true" spellcheck="false">Gửi em,</h2>
+          <div
+            class="modal-letter-editable"
+            contenteditable="true"
+            spellcheck="false"
+            data-placeholder="Bạn có thể bấm vào đây để tự viết tâm sự của mình..."
+          ></div>
+          <p class="modal-letter-sign" contenteditable="true" spellcheck="false">TNNH ✉️</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GALLERY XEM 6 ẢNH KỶ NIỆM KÈM LỜI NHẮN -->
+  <div id="photo-modal" class="modal" hidden aria-modal="true" role="dialog" aria-label="Xem ảnh kỷ niệm">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-dialog--photo">
+      <button class="modal-close" type="button" aria-label="Đóng ảnh">×</button>
+      <div class="modal-photo-frame">
+        <div class="modal-photo-stage">
+          <button id="prev-photo-btn" class="gallery-nav gallery-nav--prev" type="button" aria-label="Ảnh trước">‹</button>
+          <img id="modal-photo-img" src="assets/memories/chip-smile.jpg" alt="Ảnh kỷ niệm" />
+          <button id="next-photo-btn" class="gallery-nav gallery-nav--next" type="button" aria-label="Ảnh tiếp theo">›</button>
+        </div>
+        <div class="modal-photo-meta">
+          <p id="modal-photo-caption" class="modal-photo-caption"></p>
+          <span id="modal-photo-counter" class="modal-photo-counter">1 / 6</span>
+        </div>
+        <div class="modal-photo-message-box">
+          <span class="modal-photo-message-label">✦ Lời nhắn kỷ niệm</span>
+          <p
+            id="modal-photo-message"
+            class="modal-photo-message"
+            contenteditable="true"
+            spellcheck="false"
+            data-placeholder="Bấm vào đây để viết lời nhắn cho bức ảnh này..."
+          ></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
