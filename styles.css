@@ -388,6 +388,7 @@ body:not(.is-landing) #snow-canvas {
 
 .letter-song-copy {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
@@ -402,11 +403,18 @@ body:not(.is-landing) #snow-canvas {
   text-wrap: pretty;
 }
 
-.letter-song-cta {
-  font-size: 0.8rem;
+.letter-song-arrow {
+  flex-shrink: 0;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--rose-blush);
+  opacity: 0.85;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.letter-song-btn:hover .letter-song-arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
 }
 
 .letter-sign {
@@ -767,7 +775,8 @@ body:not(.is-landing) #snow-canvas {
 
   .letter-song-btn,
   .letter-song-btn:hover,
-  .letter-song-btn:active {
+  .letter-song-btn:active,
+  .letter-song-btn:hover .letter-song-arrow {
     transform: none;
   }
 }
@@ -814,8 +823,8 @@ body:not(.is-landing) #snow-canvas {
     font-size: 0.93rem;
   }
 
-  .letter-song-cta {
-    font-size: 0.78rem;
+  .letter-song-arrow {
+    font-size: 0.9rem;
   }
 
   .art-music-card {
