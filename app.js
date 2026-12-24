@@ -18,17 +18,35 @@
   const storyLetterBody = document.getElementById("story-letter-body");
   const storyLetterSign = document.getElementById("story-letter-sign");
 
-  // Cấu hình bài hát duy nhất: Dangrangto & DONAL (từ 1:26 = 86s)
-  const TRACK = {
-    videoId: "nJ3B7xZ1eLo",
-    startAt: 86,
-    defaultTotal: 216,
-    title: "hãy đến đây bên anh trong một chiều mùa thu...",
-    artist: "Dangrangto & DONAL",
-    cover: "assets/song-cover.jpg",
-    restartLabel: "↺ 1:26",
-    restartTitle: "Phát lại từ 1:26",
+  // Cấu hình 2 bài hát trong trang:
+  // - Nhạc mở đầu: Dangrangto & DONAL (từ 1:26 = 86s)
+  // - Nhạc khi bấm vào nút cuối thư: NEGAV - Anh Đã Xứng Đáng Với Em Chưa? (từ 1:24 = 84s)
+  const TRACKS = {
+    landing: {
+      videoId: "nJ3B7xZ1eLo",
+      startAt: 86,
+      defaultTotal: 216,
+      title: "hãy đến đây bên anh trong một chiều mùa thu...",
+      artist: "Dangrangto & DONAL",
+      cover: "assets/song-cover.jpg",
+      restartLabel: "↺ 1:26",
+      restartTitle: "Phát lại từ 1:26",
+    },
+    letterSong: {
+      videoId: "VX_6k5Hwu2U",
+      startAt: 84,
+      defaultTotal: 253,
+      title: "Anh Đã Xứng Đáng Với Em Chưa?",
+      artist: "NEGAV (prod. by KADO)",
+      cover: "assets/song-cover-negav.jpg",
+      restartLabel: "↺ 1:24",
+      restartTitle: "Phát lại từ 1:24",
+    },
   };
+
+  // Tải trước ảnh bìa bài hát thứ 2 để chuyển bài mượt mà
+  const preloadLetterCover = new Image();
+  preloadLetterCover.src = TRACKS.letterSong.cover;
 
   const musicSongTitle = document.getElementById("music-song-title");
   const musicSongArtist = document.getElementById("music-song-artist");
@@ -40,6 +58,7 @@
   const playPauseBtn = document.getElementById("play-pause-btn");
   const restart126Btn = document.getElementById("restart-126-btn");
   const letterSongBtn = document.getElementById("letter-song-btn");
+  const letterSongIcon = document.getElementById("letter-song-icon");
   const playIcon = document.getElementById("play-icon");
   const musicStatusNote = document.getElementById("music-status-note");
 
@@ -604,13 +623,20 @@
   ========================================================= */
   let ytPlayer = null;
   let ytReady = false;
+  let currentTrackKey = "landing";
+  let pendingTrackKey = null;
   let pendingPlayOnOpen = false;
   let needsGestureRescue = false;
   let userPausedManually = false;
+  let isSwitchingTrack = false;
   let hasSeekedInitialStart = false;
   let userScrubbedSeek = false;
   let isPlaying = false;
   let progressTimer = null;
+
+  function activeTrack() {
+    return TRACKS[currentTrackKey] || TRACKS.landing;
+  }
 
   function formatTime(sec) {
     const sTotal = Math.max(0, Math.floor(sec));
@@ -625,21 +651,22 @@
     musicStatusNote.hidden = false;
   }
 
-  function initMusicUI() {
-    if (musicSongTitle) musicSongTitle.textContent = TRACK.title;
-    if (musicSongArtist) musicSongArtist.textContent = TRACK.artist;
+  function updateMusicUI(trackKey = currentTrackKey) {
+    const t = TRACKS[trackKey] || TRACKS.landing;
+    if (musicSongTitle) musicSongTitle.textContent = t.title;
+    if (musicSongArtist) musicSongArtist.textContent = t.artist;
     if (coverPoster) {
-      coverPoster.src = TRACK.cover;
-      coverPoster.alt = `${TRACK.artist} - ${TRACK.title}`;
+      coverPoster.src = t.cover;
+      coverPoster.alt = `${t.artist} - ${t.title}`;
     }
     if (restart126Btn) {
-      restart126Btn.textContent = TRACK.restartLabel;
-      restart126Btn.title = TRACK.restartTitle;
+      restart126Btn.textContent = t.restartLabel;
+      restart126Btn.title = t.restartTitle;
     }
-    seekSlider.max = String(TRACK.defaultTotal);
-    seekSlider.value = String(TRACK.startAt);
-    timeCurrentEl.textContent = formatTime(TRACK.startAt);
-    timeTotalEl.textContent = formatTime(TRACK.defaultTotal);
+    seekSlider.max = String(t.defaultTotal);
+    seekSlider.value = String(t.startAt);
+    timeCurrentEl.textContent = formatTime(t.startAt);
+    timeTotalEl.textContent = formatTime(t.defaultTotal);
   }
 
   function isPlayerMuted() {
@@ -652,14 +679,24 @@
     eqBars.classList.toggle("is-playing", audiblePlaying);
     playIcon.textContent = audiblePlaying ? "❚❚" : "▶";
     coverPoster.parentElement.classList.toggle("is-playing", audiblePlaying);
+
+    if (letterSongBtn) {
+      const isLetterTrack = currentTrackKey === "letterSong";
+      const isLetterTrackPlaying = isLetterTrack && audiblePlaying;
+      letterSongBtn.classList.toggle("is-playing", isLetterTrackPlaying);
+      if (letterSongIcon) {
+        letterSongIcon.textContent = isLetterTrackPlaying ? "❚❚" : "▶";
+      }
+    }
   }
 
   function syncPlayerProgress() {
     clearInterval(progressTimer);
     progressTimer = setInterval(() => {
-      if (!ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
+      if (isSwitchingTrack || !ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
+      const t = activeTrack();
       const cur = ytPlayer.getCurrentTime();
-      const dur = ytPlayer.getDuration() || TRACK.defaultTotal;
+      const dur = ytPlayer.getDuration() || t.defaultTotal;
       if (typeof cur === "number" && cur > 0) {
         seekSlider.max = String(Math.floor(dur));
         seekSlider.value = String(Math.floor(cur));
@@ -671,6 +708,7 @@
 
   function startMusicFromEnvelopeClick() {
     if (!hasOpenedLetter) return;
+    const t = activeTrack();
     if (!ytPlayer || !ytReady) {
       pendingPlayOnOpen = true;
       return;
@@ -679,7 +717,7 @@
     needsGestureRescue = false;
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
-    ytPlayer.seekTo(TRACK.startAt, true);
+    ytPlayer.seekTo(t.startAt, true);
     hasSeekedInitialStart = true;
     ytPlayer.playVideo();
     setPlayingUI(true);
@@ -691,24 +729,83 @@
       if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
         needsGestureRescue = true;
         setPlayingUI(false);
-        showMusicNote("Chạm ▶ để phát nhạc từ 1:26");
+        showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(activeTrack().startAt)}`);
       }
     }, 950);
+  }
+
+  function switchToTrack(trackKey) {
+    const t = TRACKS[trackKey];
+    if (!t) return;
+    currentTrackKey = trackKey;
+    userPausedManually = false;
+    needsGestureRescue = false;
+    userScrubbedSeek = false;
+    hasSeekedInitialStart = false;
+    updateMusicUI(trackKey);
+
+    if (!ytPlayer || !ytReady) {
+      pendingTrackKey = trackKey;
+      pendingPlayOnOpen = true;
+      setPlayingUI(true);
+      return;
+    }
+
+    isSwitchingTrack = true;
+    setPlayingUI(true);
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    ytPlayer.loadVideoById({
+      videoId: t.videoId,
+      startSeconds: t.startAt,
+    });
+
+    setTimeout(() => {
+      if (!ytPlayer || !ytReady || currentTrackKey !== trackKey || userPausedManually) return;
+      const YTState = window.YT.PlayerState;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== YTState.PLAYING) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+      }
+    }, 950);
+
+    setTimeout(() => {
+      if (currentTrackKey !== trackKey) return;
+      isSwitchingTrack = false;
+      if (!ytPlayer || !ytReady || userPausedManually) return;
+      const YTState = window.YT.PlayerState;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
+        needsGestureRescue = true;
+        setPlayingUI(false);
+        showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(t.startAt)}`);
+      }
+    }, 2200);
   }
 
   // Chỉ hỗ trợ kích hoạt lại nếu trình duyệt mobile chặn phát bất đồng bộ SAU KHI đã bấm mở thư
   function onPostOpenGestureRescue(e) {
     if (!hasOpenedLetter || userPausedManually || !needsGestureRescue) return;
-    if (e.target && (playPauseBtn.contains(e.target) || restart126Btn.contains(e.target))) return;
+    if (
+      e.target &&
+      (playPauseBtn.contains(e.target) ||
+        restart126Btn.contains(e.target) ||
+        (letterSongBtn && letterSongBtn.contains(e.target)))
+    ) {
+      return;
+    }
     unlockParentAudioContext();
     if (!ytPlayer || !ytReady) return;
+    const t = activeTrack();
     const YTState = window.YT.PlayerState;
     const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
     if (state !== YTState.PLAYING || isPlayerMuted()) {
       ytPlayer.unMute();
       ytPlayer.setVolume(100);
       const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (cur < TRACK.startAt - 2) ytPlayer.seekTo(TRACK.startAt, true);
+      if (cur < t.startAt - 2) ytPlayer.seekTo(t.startAt, true);
       ytPlayer.playVideo();
       setPlayingUI(true);
       needsGestureRescue = false;
@@ -720,8 +817,9 @@
   });
 
   window.onYouTubeIframeAPIReady = function () {
+    const landing = TRACKS.landing;
     const playerVars = {
-      start: TRACK.startAt,
+      start: landing.startAt,
       autoplay: 0,
       controls: 0,
       disablekb: 1,
@@ -736,12 +834,12 @@
       playerVars.origin = window.location.origin;
     }
 
-    initMusicUI();
+    updateMusicUI("landing");
 
     ytPlayer = new window.YT.Player("yt-player", {
       width: "200",
       height: "200",
-      videoId: TRACK.videoId,
+      videoId: landing.videoId,
       playerVars,
       events: {
         onReady: () => {
@@ -757,25 +855,35 @@
           }
           syncPlayerProgress();
 
-          // Chỉ phát nếu người dùng đã bấm vào thư trong lúc API đang tải
-          if (hasOpenedLetter && pendingPlayOnOpen) {
+          if (pendingTrackKey) {
+            const key = pendingTrackKey;
+            pendingTrackKey = null;
+            pendingPlayOnOpen = false;
+            switchToTrack(key);
+          } else if (hasOpenedLetter && pendingPlayOnOpen) {
             pendingPlayOnOpen = false;
             startMusicFromEnvelopeClick();
           }
         },
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
+          const t = activeTrack();
           if (event.data === YTState.PLAYING) {
             if (!hasOpenedLetter) {
               ytPlayer.pauseVideo();
               setPlayingUI(false);
               return;
             }
+            const loadedVideoId = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData()?.video_id : null;
+            if (loadedVideoId && loadedVideoId !== t.videoId) {
+              return;
+            }
+            isSwitchingTrack = false;
             if (!userScrubbedSeek && !hasSeekedInitialStart) {
               const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-              if (cur < TRACK.startAt - 2) {
+              if (cur < t.startAt - 2) {
                 hasSeekedInitialStart = true;
-                ytPlayer.seekTo(TRACK.startAt, true);
+                ytPlayer.seekTo(t.startAt, true);
               }
             }
             hasSeekedInitialStart = true;
@@ -788,21 +896,25 @@
               timeTotalEl.textContent = formatTime(dur);
             }
           } else if (event.data === YTState.PAUSED) {
-            setPlayingUI(false);
+            if (!isSwitchingTrack) {
+              setPlayingUI(false);
+            }
           } else if (event.data === YTState.ENDED) {
             if (hasOpenedLetter) {
-              ytPlayer.seekTo(TRACK.startAt, true);
+              ytPlayer.seekTo(t.startAt, true);
               ytPlayer.playVideo();
             }
           }
         },
         onAutoplayBlocked: () => {
           if (!hasOpenedLetter || !ytPlayer || !ytReady) return;
+          isSwitchingTrack = false;
           needsGestureRescue = true;
           setPlayingUI(false);
-          showMusicNote("Chạm ▶ để phát nhạc từ 1:26");
+          showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(activeTrack().startAt)}`);
         },
         onError: () => {
+          isSwitchingTrack = false;
           setPlayingUI(false);
           if (window.location.protocol === "file:") {
             showMusicNote(
@@ -833,6 +945,7 @@
 
   function togglePlayPause() {
     unlockParentAudioContext();
+    const t = activeTrack();
     if (!ytPlayer || !ytReady) {
       if (hasOpenedLetter) pendingPlayOnOpen = true;
       return;
@@ -850,7 +963,7 @@
       const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
       if (state !== YTState.PLAYING) {
         const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-        if (cur < TRACK.startAt - 2) ytPlayer.seekTo(TRACK.startAt, true);
+        if (cur < t.startAt - 2) ytPlayer.seekTo(t.startAt, true);
         ytPlayer.playVideo();
       }
       setPlayingUI(true);
@@ -861,17 +974,18 @@
 
   restart126Btn.addEventListener("click", () => {
     unlockParentAudioContext();
+    const t = activeTrack();
     userPausedManually = false;
     needsGestureRescue = false;
-    seekSlider.value = String(TRACK.startAt);
-    timeCurrentEl.textContent = formatTime(TRACK.startAt);
+    seekSlider.value = String(t.startAt);
+    timeCurrentEl.textContent = formatTime(t.startAt);
     if (!ytPlayer || !ytReady) {
       if (hasOpenedLetter) pendingPlayOnOpen = true;
       return;
     }
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
-    ytPlayer.seekTo(TRACK.startAt, true);
+    ytPlayer.seekTo(t.startAt, true);
     ytPlayer.playVideo();
     setPlayingUI(true);
   });
@@ -887,10 +1001,11 @@
 
   if (letterSongBtn) {
     letterSongBtn.addEventListener("click", () => {
-      if (ytPlayer && ytReady && isPlaying) {
-        userPausedManually = true;
-        ytPlayer.pauseVideo();
-        setPlayingUI(false);
+      unlockParentAudioContext();
+      if (currentTrackKey !== "letterSong") {
+        switchToTrack("letterSong");
+      } else {
+        togglePlayPause();
       }
     });
   }

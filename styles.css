@@ -345,6 +345,7 @@ body:not(.is-landing) #snow-canvas {
   min-height: 54px;
   padding: 13px 16px;
   border-radius: 16px;
+  font-family: inherit;
   text-decoration: none;
   color: var(--ink-ivory);
   background: linear-gradient(135deg, rgba(178, 75, 98, 0.22) 0%, rgba(127, 36, 56, 0.26) 100%);
@@ -354,6 +355,14 @@ body:not(.is-landing) #snow-canvas {
     inset 0 1px 0 rgba(255, 232, 238, 0.1);
   transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
+}
+
+.letter-song-btn.is-playing {
+  border-color: rgba(240, 192, 202, 0.62);
+  background: linear-gradient(135deg, rgba(178, 75, 98, 0.34) 0%, rgba(127, 36, 56, 0.38) 100%);
+  box-shadow:
+    0 12px 28px rgba(8, 8, 16, 0.42),
+    0 0 22px rgba(240, 192, 202, 0.14);
 }
 
 .letter-song-btn:hover {
@@ -412,8 +421,9 @@ body:not(.is-landing) #snow-canvas {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.letter-song-btn:hover .letter-song-arrow {
-  transform: translate(2px, -2px);
+.letter-song-btn:hover .letter-song-arrow,
+.letter-song-btn.is-playing .letter-song-arrow {
+  transform: scale(1.12);
   opacity: 1;
 }
 
