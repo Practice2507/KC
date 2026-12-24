@@ -52,14 +52,8 @@
   const musicSongArtist = document.getElementById("music-song-artist");
   const eqBars = document.getElementById("eq-bars");
   const coverPoster = document.getElementById("song-cover-poster");
-  const seekSlider = document.getElementById("seek-slider");
-  const timeCurrentEl = document.getElementById("time-current");
-  const timeTotalEl = document.getElementById("time-total");
-  const playPauseBtn = document.getElementById("play-pause-btn");
-  const restart126Btn = document.getElementById("restart-126-btn");
   const letterSongBtn = document.getElementById("letter-song-btn");
   const letterSongIcon = document.getElementById("letter-song-icon");
-  const playIcon = document.getElementById("play-icon");
   const musicStatusNote = document.getElementById("music-status-note");
 
   let vw = window.innerWidth;
@@ -659,14 +653,6 @@
       coverPoster.src = t.cover;
       coverPoster.alt = `${t.artist} - ${t.title}`;
     }
-    if (restart126Btn) {
-      restart126Btn.textContent = t.restartLabel;
-      restart126Btn.title = t.restartTitle;
-    }
-    seekSlider.max = String(t.defaultTotal);
-    seekSlider.value = String(t.startAt);
-    timeCurrentEl.textContent = formatTime(t.startAt);
-    timeTotalEl.textContent = formatTime(t.defaultTotal);
   }
 
   function isPlayerMuted() {
@@ -677,7 +663,6 @@
     isPlaying = playing;
     const audiblePlaying = playing && !isPlayerMuted();
     eqBars.classList.toggle("is-playing", audiblePlaying);
-    playIcon.textContent = audiblePlaying ? "❚❚" : "▶";
     coverPoster.parentElement.classList.toggle("is-playing", audiblePlaying);
 
     if (letterSongBtn) {
@@ -692,18 +677,6 @@
 
   function syncPlayerProgress() {
     clearInterval(progressTimer);
-    progressTimer = setInterval(() => {
-      if (isSwitchingTrack || !ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
-      const t = activeTrack();
-      const cur = ytPlayer.getCurrentTime();
-      const dur = ytPlayer.getDuration() || t.defaultTotal;
-      if (typeof cur === "number" && cur > 0) {
-        seekSlider.max = String(Math.floor(dur));
-        seekSlider.value = String(Math.floor(cur));
-        timeCurrentEl.textContent = formatTime(cur);
-        timeTotalEl.textContent = formatTime(dur);
-      }
-    }, 400);
   }
 
   function startMusicFromEnvelopeClick() {
@@ -788,12 +761,7 @@
   // Chỉ hỗ trợ kích hoạt lại nếu trình duyệt mobile chặn phát bất đồng bộ SAU KHI đã bấm mở thư
   function onPostOpenGestureRescue(e) {
     if (!hasOpenedLetter || userPausedManually || !needsGestureRescue) return;
-    if (
-      e.target &&
-      (playPauseBtn.contains(e.target) ||
-        restart126Btn.contains(e.target) ||
-        (letterSongBtn && letterSongBtn.contains(e.target)))
-    ) {
+    if (e.target && letterSongBtn && letterSongBtn.contains(e.target)) {
       return;
     }
     unlockParentAudioContext();
@@ -890,11 +858,6 @@
             needsGestureRescue = false;
             musicStatusNote.hidden = true;
             setPlayingUI(true);
-            const dur = typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0;
-            if (dur > 0) {
-              seekSlider.max = String(Math.floor(dur));
-              timeTotalEl.textContent = formatTime(dur);
-            }
           } else if (event.data === YTState.PAUSED) {
             if (!isSwitchingTrack) {
               setPlayingUI(false);
@@ -969,35 +932,6 @@
       setPlayingUI(true);
     }
   }
-
-  playPauseBtn.addEventListener("click", togglePlayPause);
-
-  restart126Btn.addEventListener("click", () => {
-    unlockParentAudioContext();
-    const t = activeTrack();
-    userPausedManually = false;
-    needsGestureRescue = false;
-    seekSlider.value = String(t.startAt);
-    timeCurrentEl.textContent = formatTime(t.startAt);
-    if (!ytPlayer || !ytReady) {
-      if (hasOpenedLetter) pendingPlayOnOpen = true;
-      return;
-    }
-    ytPlayer.unMute();
-    ytPlayer.setVolume(100);
-    ytPlayer.seekTo(t.startAt, true);
-    ytPlayer.playVideo();
-    setPlayingUI(true);
-  });
-
-  seekSlider.addEventListener("input", () => {
-    userScrubbedSeek = true;
-    const val = Number(seekSlider.value);
-    timeCurrentEl.textContent = formatTime(val);
-    if (ytPlayer && ytReady) {
-      ytPlayer.seekTo(val, true);
-    }
-  });
 
   if (letterSongBtn) {
     letterSongBtn.addEventListener("click", () => {
