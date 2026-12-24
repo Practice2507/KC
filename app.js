@@ -39,6 +39,7 @@
   const timeTotalEl = document.getElementById("time-total");
   const playPauseBtn = document.getElementById("play-pause-btn");
   const restart126Btn = document.getElementById("restart-126-btn");
+  const letterSongBtn = document.getElementById("letter-song-btn");
   const playIcon = document.getElementById("play-icon");
   const musicStatusNote = document.getElementById("music-status-note");
 
@@ -883,6 +884,16 @@
       ytPlayer.seekTo(val, true);
     }
   });
+
+  if (letterSongBtn) {
+    letterSongBtn.addEventListener("click", () => {
+      if (ytPlayer && ytReady && isPlaying) {
+        userPausedManually = true;
+        ytPlayer.pauseVideo();
+        setPlayingUI(false);
+      }
+    });
+  }
 })();
 
 (() => {
