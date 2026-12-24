@@ -21,6 +21,11 @@
   <!-- Tuyết 3D tầng gần rơi phía trước -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
+  <!-- Trình phát YouTube nền (căn giữa phía sau thiệp, luôn active để phát liên tục trên mobile & desktop) -->
+  <div id="yt-player-host" class="yt-player-host">
+    <div id="yt-player"></div>
+  </div>
+
   <!-- GIAI ĐOẠN 1: Nền cành thông & nơ nhung thật + Phong bì đỏ nhung viền ren thật -->
   <main id="landing-stage" class="stage christmas-velvet-bg stage--active">
     <div class="closed-envelope-wrap">
@@ -44,30 +49,117 @@
 
   <!-- GIAI ĐOẠN 3: Nền 3D tuyết rơi đêm đông lãng mạn -->
   <section id="letter-stage" class="stage winter-3d-bg stage--backstage" aria-hidden="true">
-    <div class="memory-desk">
+    <!-- GIAI ĐOẠN 3A: TRÌNH CHIẾU DẠNG THƯ VÀ ẢNH KÈM CHỮ HIỆN TỪNG CHỮ MỘT (5 ẢNH) -->
+    <div id="story-showcase" class="story-showcase" hidden>
+      <article class="story-card modal-scallop-card" aria-label="Trang thư và ảnh kỷ niệm">
+        <div class="story-letter-sheet modal-gold-border">
+          <div class="story-photo-stage">
+            <figure class="story-polaroid-frame">
+              <span class="story-clip" aria-hidden="true"></span>
+              <img
+                id="story-photo-img"
+                src="assets/memories/streak-10.jpg"
+                alt="Ảnh kỷ niệm"
+              />
+            </figure>
+          </div>
+
+          <div class="story-text-panel">
+            <div class="story-progress-row">
+              <p id="story-kicker" class="story-kicker"> 1 / 5</p>
+              <div id="story-dots" class="story-dots" aria-hidden="true">
+                <span class="is-active"></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <h2 id="story-caption" class="story-caption"></h2>
+
+            <div
+              id="story-lines"
+              class="story-lines"
+              contenteditable="true"
+              spellcheck="false"
+              aria-live="polite"
+              data-placeholder="Bấm vào đây để viết lời nhắn cho bức ảnh này..."
+            ></div>
+
+            <div class="story-actions">
+              <button id="story-next-btn" class="story-next-btn" type="button">
+                <span id="story-next-label"></span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- GIAI ĐOẠN 3B: LÁ THƯ HIỆN DẦN TỪNG DÒNG -->
+    <div id="story-letter-view" class="story-letter-view" hidden>
+      <div class="story-letter-shell">
+        <div class="modal-scallop-card story-letter-card">
+          <div class="modal-gold-border">
+            <p id="story-letter-kicker" class="modal-letter-kicker reveal-letter-item" style="--letter-i: 0">
+              24 / 12 • Merry Christmas
+            </p>
+            <h2
+              id="story-letter-title"
+              class="modal-letter-title reveal-letter-item"
+              style="--letter-i: 1"
+              contenteditable="true"
+              spellcheck="false"
+            >Chi à,</h2>
+            <div
+              id="story-letter-body"
+              class="modal-letter-editable story-letter-body"
+              contenteditable="true"
+              spellcheck="false"
+              data-placeholder="Bạn có thể bấm vào đây để tự viết tâm sự của mình..."
+            ></div>
+            <p
+              id="story-letter-sign"
+              class="modal-letter-sign reveal-letter-item"
+              style="--letter-i: 6"
+              contenteditable="true"
+              spellcheck="false"
+            >TNNH ✉️</p>
+          </div>
+        </div>
+
+        <div class="story-letter-actions reveal-letter-item" style="--letter-i: 7">
+          <button id="open-desk-btn" class="story-next-btn story-next-btn--desk" type="button">
+            <span>Tớ muốn nói</span>
+            <span aria-hidden="true">✉️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GIAI ĐOẠN 3C: BÀN KỶ NIỆM & PHONG BÌ ĐỎ NHUNG MỞ (GIỮ NGUYÊN) -->
+    <div id="memory-desk" class="memory-desk" hidden>
       <!-- CỘT TRÁI: Tiêu đề 21/11 + Thư - Hoa - Khăn -->
       <aside class="side-memories side-memories--left" aria-label="21/11 - Thư, Hoa và Khăn">
         <div
           class="left-custom-title"
           contenteditable="true"
           spellcheck="false"
-        >21/11</div>
+        >Ngày đặc biệt mà tớ chưa có cơ hội gửi cậu</div>
 
-        <button class="memory-polaroid tilt-left js-open-photo" data-index="3" type="button">
+        <button class="memory-polaroid tilt-left js-open-photo" data-index="5" type="button">
           <div class="memory-img-wrap">
             <img src="assets/memories/birthday-card.jpg" alt="Thiệp sinh nhật 21/11" />
           </div>
           <p class="memory-cap"></p>
         </button>
 
-        <button class="memory-polaroid tilt-right-sm js-open-photo" data-index="4" type="button">
+        <button class="memory-polaroid tilt-right-sm js-open-photo" data-index="6" type="button">
           <div class="memory-img-wrap">
             <img src="assets/memories/bouquet.jpg" alt="Bó hoa hồng phấn dưới ánh đèn" />
           </div>
           <p class="memory-cap"></p>
         </button>
 
-        <button class="memory-polaroid tilt-left-sm js-open-photo" data-index="5" type="button">
+        <button class="memory-polaroid tilt-left-sm js-open-photo" data-index="7" type="button">
           <div class="memory-img-wrap">
             <img src="assets/memories/scarf-gift.jpg" alt="Chiếc khăn thêu tên Kim Chi" />
           </div>
@@ -93,10 +185,10 @@
           >
             <div class="scallop-gold-frame">
               <span class="ornament-top" aria-hidden="true">✦ ❄ ✦</span>
-              <p class="mini-letter-heading">21 / 11</p>
-              <p class="mini-letter-sub">Gửi Chip,</p>
+              <p class="mini-letter-heading"></p>
+              <p class="mini-letter-sub">24/12</p>
               <p class="mini-letter-preview">
-                Chúc em sinh nhật thật bình yên. Cảm ơn em vì tất cả những ký ức đẹp mình từng đi qua...
+                Anh yêu em
               </p>
             </div>
           </button>
@@ -105,7 +197,7 @@
           <div class="real-photos-insert">
             <button
               class="photo-fan photo-fan--1 js-open-photo"
-              data-index="0"
+              data-index="2"
               type="button"
               aria-label="Xem ảnh 03/07/2025"
             >
@@ -116,7 +208,7 @@
 
             <button
               class="photo-fan photo-fan--2 js-open-photo"
-              data-index="1"
+              data-index="3"
               type="button"
               aria-label="Xem ảnh thang máy"
             >
@@ -127,7 +219,7 @@
 
             <button
               class="photo-fan photo-fan--3 js-open-photo"
-              data-index="2"
+              data-index="1"
               type="button"
               aria-label="Xem ảnh photobooth"
             >
@@ -160,26 +252,24 @@
       <aside class="side-memories side-memories--right" aria-label="Trình phát nhạc">
         <div class="art-music-card">
           <div class="art-music-top">
-            <span class="art-music-tag">SOUNDTRACK • 21/11</span>
             <div class="eq-bars" id="eq-bars" aria-hidden="true">
               <span></span><span></span><span></span><span></span>
             </div>
           </div>
 
           <div class="art-cover-frame art-player-box">
-            <div id="yt-player"></div>
             <img
               id="song-cover-poster"
               class="art-cover-poster"
               src="assets/song-cover.jpg"
-              alt="Dangrangto - hãy đến đây bên anh trong một chiều mùa thu..."
+              alt="Ảnh bìa bài hát"
             />
             <div class="art-cover-vignette" aria-hidden="true"></div>
           </div>
 
           <div class="art-song-meta">
-            <h2 class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
-            <p class="art-song-artist">Dangrangto &amp; DONAL</p>
+            <h2 id="music-song-title" class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
+            <p id="music-song-artist" class="art-song-artist">Dangrangto &amp; DONAL</p>
           </div>
 
           <div class="art-progress-wrap">
@@ -199,7 +289,7 @@
           </div>
 
           <div class="art-controls">
-            <button id="restart-126-btn" class="art-pill-btn" type="button" title="Phát lại từ 1:26">
+            <button id="restart-126-btn" class="art-pill-btn" type="button" title="Phát lại từ mốc đầu">
               ↺ 1:26
             </button>
             <button id="play-pause-btn" class="art-play-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">
@@ -224,22 +314,21 @@
       <button class="modal-close" type="button" aria-label="Đóng thư">×</button>
       <div class="modal-scallop-card">
         <div class="modal-gold-border">
-          <p class="modal-letter-kicker">21 / 11 • HAPPY BIRTHDAY, CHIP</p>
-          <h2 id="letter-modal-title" class="modal-letter-title" contenteditable="true" spellcheck="false">Gửi Chip,</h2>
+          <h2 id="letter-modal-title" class="modal-letter-title" contenteditable="true" spellcheck="false">Chi à,</h2>
           <div
             id="letter-modal-body"
             class="modal-letter-editable"
             contenteditable="true"
             spellcheck="false"
             data-placeholder="Bạn có thể bấm vào đây để tự viết tâm sự của mình..."
-          ><p>Hôm nay là 21/11, chúc em có một ngày sinh nhật thật bình yên và ấm áp.</p><p>Dù bây giờ chúng ta không còn đi chung một đoạn đường như trước, và anh đón ngày này một mình giữa gió lạnh cuối năm, nhưng lòng anh chưa từng thôi biết ơn vì quãng thời gian mình đã từng ở bên nhau.</p><p>Cảm ơn em vì đã từng xuất hiện thật dịu dàng, đã kiên nhẫn với anh, và đã để lại những kỷ niệm mà mỗi khi nhìn lại anh vẫn thấy thương và trân trọng. Anh vẫn luôn nhớ những ngày bình dị ấy — nhớ nụ cười dưới nắng chiều, những lần đứng cạnh nhau trong thang máy, và cả những tấm ảnh nhỏ mình từng chụp chung.</p><p>Bước sang tuổi mới, mong mọi thứ ngoài kia sẽ luôn nhẹ nhàng với em. Chúc Chip luôn khỏe mạnh, thật nhiều niềm vui và bình an trên chặng đường phía trước.</p></div>
+          ><p>2026 sắp qua rồi. Cậu là người để lại trong tớ nhiều cảm xúc nhất.</p><p>Tớ biết ơn vì cậu đã xuất hiện trong cuộc sống của tớ, vì những sự quan tâm và cả những điều nhỏ nhặt mà cậu đã dành cho tớ.</p><p>Tớ xin lỗi vì đã nóng giận, nói những lời cay đắng với người tớ yêu nhất. Tớ đã khiến cậu phải chịu những cảm xúc nặng nề, thay vì cảm nhận được sự yêu thương mà tớ muốn dành cho cậu. Tớ cũng xin lỗi vì đã chưa biết cách xây dựng một tình yêu đúng nghĩa, để cậu phải thất vọng nhiều lần.</p><p>Tớ không muốn dối lòng mình, tớ vẫn còn yêu cậu.</p><p>Nếu có một cơ hội, tớ muốn bắt đầu thật chậm, được tìm hiểu cậu thêm một lần nữa, được trò chuyện và lắng nghe cậu, không vội vã. Tớ mong cậu có thể cảm thấy an toàn và bình yên khi ở cạnh tớ, không còn phải gồng mình hay che giấu những cảm xúc thật. Tớ muốn quan tâm, thấu hiểu cả những suy nghĩ cậu vẫn giữ trong lòng. Tớ mong sự có mặt của tớ có thể khiến cuộc sống của cậu nhẹ nhàng hơn, để cậu có thể thoải mái là chính mình.</p><p>Đó là mong muốn ở tớ, tớ biết cậu có lựa chọn của riêng mình. Tớ sẽ tiếp tục hành trình của mình, nhưng tớ vẫn mong trên hành trình ấy có cậu đồng hành.</p></div>
           <p id="letter-modal-sign" class="modal-letter-sign" contenteditable="true" spellcheck="false">TNNH ✉️</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL GALLERY XEM 6 ẢNH KỶ NIỆM KÈM LỜI NHẮN -->
+  <!-- MODAL GALLERY XEM 8 ẢNH KỶ NIỆM KÈM LỜI NHẮN -->
   <div id="photo-modal" class="modal" hidden aria-modal="true" role="dialog" aria-label="Xem ảnh kỷ niệm">
     <div class="modal-backdrop"></div>
     <div class="modal-dialog modal-dialog--photo">
@@ -247,12 +336,12 @@
       <div class="modal-photo-frame">
         <div class="modal-photo-stage">
           <button id="prev-photo-btn" class="gallery-nav gallery-nav--prev" type="button" aria-label="Ảnh trước">‹</button>
-          <img id="modal-photo-img" src="assets/memories/chip-smile.jpg" alt="Ảnh kỷ niệm" />
+          <img id="modal-photo-img" src="assets/memories/streak-10.jpg" alt="Ảnh kỷ niệm" />
           <button id="next-photo-btn" class="gallery-nav gallery-nav--next" type="button" aria-label="Ảnh tiếp theo">›</button>
         </div>
         <div class="modal-photo-meta">
           <p id="modal-photo-caption" class="modal-photo-caption"></p>
-          <span id="modal-photo-counter" class="modal-photo-counter">1 / 6</span>
+          <span id="modal-photo-counter" class="modal-photo-counter">1 / 8</span>
         </div>
         <div class="modal-photo-message-box">
           <span class="modal-photo-message-label">✦ Lời nhắn kỷ niệm</span>
