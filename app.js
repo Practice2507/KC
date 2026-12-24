@@ -1,5 +1,3 @@
-
-
 (() => {
   const snowBgCanvas = document.getElementById("snow-bg-canvas");
   const snowBgCtx = snowBgCanvas.getContext("2d");
@@ -14,61 +12,22 @@
   const letterStage = document.getElementById("letter-stage");
   const openBtn = document.getElementById("open-envelope-btn");
 
-  const openLetterCardBtn = document.getElementById("open-letter-card-btn");
-  const openPhotoBtns = document.querySelectorAll(".js-open-photo");
-  const openWaxSealBtn = document.getElementById("open-wax-seal-btn");
-  const sealToast = document.getElementById("seal-toast");
-  const letterModal = document.getElementById("letter-modal");
-  const photoModal = document.getElementById("photo-modal");
-
-  const storyShowcase = document.getElementById("story-showcase");
-  const storyCard = storyShowcase.querySelector(".story-card");
-  const storyPhotoImg = document.getElementById("story-photo-img");
-  const storyKicker = document.getElementById("story-kicker");
-  const storyDots = document.getElementById("story-dots");
-  const storyCaption = document.getElementById("story-caption");
-  const storyLinesEl = document.getElementById("story-lines");
-  const storyNextBtn = document.getElementById("story-next-btn");
-  const storyNextLabel = document.getElementById("story-next-label");
-
   const storyLetterView = document.getElementById("story-letter-view");
+  const storyLetterKicker = document.getElementById("story-letter-kicker");
   const storyLetterTitle = document.getElementById("story-letter-title");
   const storyLetterBody = document.getElementById("story-letter-body");
   const storyLetterSign = document.getElementById("story-letter-sign");
-  const openDeskBtn = document.getElementById("open-desk-btn");
-  const memoryDesk = document.getElementById("memory-desk");
 
-  const modalPhotoImg = document.getElementById("modal-photo-img");
-  const modalPhotoCaption = document.getElementById("modal-photo-caption");
-  const modalPhotoCounter = document.getElementById("modal-photo-counter");
-  const modalPhotoMessage = document.getElementById("modal-photo-message");
-  const prevPhotoBtn = document.getElementById("prev-photo-btn");
-  const nextPhotoBtn = document.getElementById("next-photo-btn");
-
-  // Cấu hình 2 bài nhạc:
-  // - Mới vào trang & khi xem xong ảnh vào bàn kỷ niệm: Dangrangto & DONAL (nJ3B7xZ1eLo, từ 1:26 = 86s)
-  // - Khi hiệu ứng hoa kết thúc & hiện ảnh 1 đến khi xem hết ảnh/thư: NEGAV - Anh Đã Xứng Đáng Với Em Chưa? (VX_6k5Hwu2U, từ 0:24 = 24s)
-  const TRACKS = {
-    landing: {
-      videoId: "nJ3B7xZ1eLo",
-      startAt: 86,
-      defaultTotal: 216,
-      title: "hãy đến đây bên anh trong một chiều mùa thu...",
-      artist: "Dangrangto & DONAL",
-      cover: "assets/song-cover.jpg",
-      restartLabel: "↺ 1:26",
-      restartTitle: "Phát lại từ 1:26",
-    },
-    story: {
-      videoId: "VX_6k5Hwu2U",
-      startAt: 24,
-      defaultTotal: 253,
-      title: "Anh Đã Xứng Đáng Với Em Chưa?",
-      artist: "NEGAV (prod. by KADO)",
-      cover: "assets/song-cover-negav.jpg",
-      restartLabel: "↺ 0:24",
-      restartTitle: "Phát lại từ 0:24",
-    },
+  // Cấu hình bài hát duy nhất: Dangrangto & DONAL (từ 1:26 = 86s)
+  const TRACK = {
+    videoId: "nJ3B7xZ1eLo",
+    startAt: 86,
+    defaultTotal: 216,
+    title: "hãy đến đây bên anh trong một chiều mùa thu...",
+    artist: "Dangrangto & DONAL",
+    cover: "assets/song-cover.jpg",
+    restartLabel: "↺ 1:26",
+    restartTitle: "Phát lại từ 1:26",
   };
 
   const musicSongTitle = document.getElementById("music-song-title");
@@ -83,102 +42,6 @@
   const playIcon = document.getElementById("play-icon");
   const musicStatusNote = document.getElementById("music-status-note");
 
-  // Thứ tự 5 ảnh trình chiếu: Chuỗi 10 -> Photobooth -> Cô gái chụp ngoài trời -> Thang máy -> Cô gái chụp cùng hoa
-  // Kèm 3 ảnh phụ ở cột trái bàn kỷ niệm (index 5..7)
-  const MEMORIES = [
-    {
-      id: "streak-10",
-      src: "assets/memories/streak-10.jpg",
-      caption: "Những ngày đầu tiên tớ quen cậu",
-      lines: [
-        "Trò chuyện cùng cậu cả ig và tik. Thói quen mỗi ngày mà tớ luôn chờ đợi",
-        "Tình cờ hơn là tớ được đọc những tâm sự của cậu nữa, tớ cảm thấy mình có thêm cơ hội để hiểu cậu hơn, hiểu những điều đôi khi cậu không dễ dàng nói ra."
-        ,
-        
-      ],
-    },
-    {
-      id: "photobooth",
-      src: "assets/memories/photobooth.jpg",
-      caption: "Ngày mà tớ muốn khoe cho tất cả mọi người",
-      lines: [
-        "Nhìn cách cậu trao cho tớ sự dịu dàng ấy, tớ biết tớ là người siêu siêu may mắn",
-        "Tớ tự nghĩ trong đầu: Mình sẽ khiến cậu ấy thật hạnh phúc.",
-      ],
-    },
-    {
-      id: "chip-smile",
-      src: "assets/memories/chip-smile.jpg",
-      caption: "Nắng và mưa",
-      lines: [
-        "Cậu thật sự ăn ảnh lắm đấy, mặc bộ gì cũng đẹp",
-        "Tớ muốn cậu cười nhiều hơn nữa, vì lúc cười cậu xinh lắm",
-        "Có lúc tớ đã lười chụp ảnh cho cậu, tớ không bao giờ muốn cậu phải buồn vì điều này, tớ đã không nhận ra sớm hơn",
-        
-      ],
-    },
-    {
-      id: "elevator-selfie",
-      src: "assets/memories/elevator-selfie.jpg",
-      caption: "Thang máy",
-      lines: [
-        "Tớ muốn đưa cậu đi thật nhiều nơi, cùng cậu khám phá những địa điểm đẹp và tạo thêm nhiều kỷ niệm",
-        "Tớ đã không hiểu ra sớm hơn, tớ trách bản thân vì đã để nhiều ngày tháng trôi qua mà chưa cùng cậu trải nghiệm nhiều hơn.",
-      ],
-    },
-    {
-      id: "flower-portrait",
-      src: "assets/memories/flower-portrait.jpg",
-      caption: "Nụ cười",
-      lines: [
-        "Cậu biết không, tớ từng nghĩ mua hoa sáp để được lâu hoặc đi ăn sẽ tốt hơn.",
-        "Nhưng khi thấy cậu cười lúc nhận bó hoa, tớ mới chợt nhận ra. Bó hoa phát huy giá trị thật sự của nó vào khoảnh khắc người nhận mỉm cười.",
-      ],
-    },
-    {
-      id: "birthday-card",
-      src: "assets/memories/birthday-card.jpg",
-      caption: "Thư • 21/11 Happy Birthday, Chip",
-      lines: [
-        "Tớ còn muốn tự tổ chức sinh nhật cậu thật hoành tráng nữa",
-      ],
-    },
-    {
-      id: "bouquet",
-      src: "assets/memories/bouquet.jpg",
-      caption: "",
-      lines: [
-        "Chỗ đầu tiên tớ gặp cậu",
-      ],
-    },
-    {
-      id: "scarf-gift",
-      src: "assets/memories/scarf-gift.jpg",
-      caption: "",
-      lines: [
-        "Hello kitty",
-      ],
-    },
-  ];
-  const STORY_COUNT = 5;
-
-  // Tải trước 5 ảnh trình chiếu để chuyển ảnh mượt mà
-  MEMORIES.slice(0, STORY_COUNT).forEach((item) => {
-    const preloadImg = new Image();
-    preloadImg.src = item.src;
-  });
-
-  const MESSAGE_STORAGE_KEY = "chip_2111_photo_messages_v2";
-  let savedMessages = {};
-  try {
-    savedMessages = JSON.parse(localStorage.getItem(MESSAGE_STORAGE_KEY) || "{}");
-  } catch {
-    savedMessages = {};
-  }
-  let currentPhotoIndex = 0;
-  let currentStoryIndex = 0;
-  let isStorySwitching = false;
-
   let vw = window.innerWidth;
   let vh = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -191,25 +54,32 @@
     const ctx = c.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Bầu trời đêm đông có chiều sâu 3D (xanh đêm -> tím sương hồng ấm -> chân trời tuyết)
+    // Bầu trời đêm dịu mắt, độ sáng thấp để đọc ban đêm không chói
     const sky = ctx.createLinearGradient(0, 0, 0, vh);
-    sky.addColorStop(0, "#070c19");
-    sky.addColorStop(0.38, "#121b33");
-    sky.addColorStop(0.75, "#23192e");
-    sky.addColorStop(1, "#16192c");
+    sky.addColorStop(0, "#080a12");
+    sky.addColorStop(0.4, "#111422");
+    sky.addColorStop(0.76, "#191522");
+    sky.addColorStop(1, "#111320");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, vw, vh);
 
-    // Dải cực quang hồng bạc nhẹ nhàng phía xa
-    const aurora = ctx.createRadialGradient(vw * 0.5, vh * 0.36, 10, vw * 0.5, vh * 0.36, Math.max(vw, vh) * 0.65);
-    aurora.addColorStop(0, "rgba(214, 134, 168, 0.16)");
-    aurora.addColorStop(0.45, "rgba(116, 152, 224, 0.08)");
-    aurora.addColorStop(1, "rgba(10, 15, 30, 0)");
+    // Ánh hồng tím rất nhẹ ở hậu cảnh
+    const aurora = ctx.createRadialGradient(
+      vw * 0.5,
+      vh * 0.34,
+      10,
+      vw * 0.5,
+      vh * 0.34,
+      Math.max(vw, vh) * 0.65
+    );
+    aurora.addColorStop(0, "rgba(182, 118, 146, 0.1)");
+    aurora.addColorStop(0.45, "rgba(96, 126, 186, 0.05)");
+    aurora.addColorStop(1, "rgba(10, 12, 22, 0)");
     ctx.fillStyle = aurora;
     ctx.fillRect(0, 0, vw, vh);
 
     // Đồi tuyết xa mờ ở chân trời dưới
-    ctx.fillStyle = "rgba(28, 38, 62, 0.55)";
+    ctx.fillStyle = "rgba(22, 28, 46, 0.52)";
     ctx.beginPath();
     ctx.moveTo(0, vh * 0.88);
     ctx.quadraticCurveTo(vw * 0.28, vh * 0.82, vw * 0.55, vh * 0.89);
@@ -219,7 +89,7 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "rgba(42, 54, 84, 0.42)";
+    ctx.fillStyle = "rgba(32, 40, 64, 0.38)";
     ctx.beginPath();
     ctx.moveTo(0, vh * 0.93);
     ctx.quadraticCurveTo(vw * 0.38, vh * 0.88, vw * 0.72, vh * 0.94);
@@ -265,7 +135,7 @@
   });
 
   /* =========================================================
-     1. HỆ THỐNG TUYẾT RƠI 3D PHỐI CẢNH ĐA TẦNG + BOKEH
+     1. HỆ THỐNG TUYẾT RƠI 3D DỊU MẮT ĐA TẦNG
   ========================================================= */
   const FOV = 460;
   let camTargetX = 0;
@@ -284,7 +154,6 @@
     { passive: true }
   );
 
-  // Sprite tinh thể tuyết 6 cánh sắc nét (cho xoay 3D)
   const crystalSprite = (() => {
     const s = 64;
     const c = document.createElement("canvas");
@@ -295,15 +164,15 @@
     const cy = s / 2;
 
     const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28);
-    glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-    glow.addColorStop(0.5, "rgba(215, 232, 255, 0.35)");
+    glow.addColorStop(0, "rgba(236, 240, 248, 0.85)");
+    glow.addColorStop(0.5, "rgba(195, 212, 238, 0.25)");
     glow.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(cx, cy, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.strokeStyle = "rgba(236, 240, 248, 0.85)";
     ctx.lineCap = "round";
     for (let i = 0; i < 6; i++) {
       ctx.save();
@@ -331,7 +200,6 @@
     return c;
   })();
 
-  // Sprite hạt tuyết bokeh mềm mượt
   const bokehSprite = (() => {
     const s = 48;
     const c = document.createElement("canvas");
@@ -339,8 +207,8 @@
     c.height = s;
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(24, 24, 1, 24, 24, 22);
-    g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-    g.addColorStop(0.45, "rgba(242, 246, 255, 0.55)");
+    g.addColorStop(0, "rgba(236, 240, 248, 0.85)");
+    g.addColorStop(0.45, "rgba(220, 228, 244, 0.42)");
     g.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -349,24 +217,23 @@
     return c;
   })();
 
-  // Ngôi sao lấp lánh & đốm đèn bokeh nền trời
-  const bgStars = Array.from({ length: 55 }, () => ({
+  const bgStars = Array.from({ length: 48 }, () => ({
     x: Math.random(),
     y: Math.random() * 0.8,
-    r: 0.7 + Math.random() * 1.4,
+    r: 0.6 + Math.random() * 1.2,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.015 + Math.random() * 0.025,
+    speed: 0.014 + Math.random() * 0.022,
   }));
 
-  const bgBokehOrbs = Array.from({ length: 18 }, (_, i) => ({
+  const bgBokehOrbs = Array.from({ length: 14 }, (_, i) => ({
     x: Math.random() * 1.2 - 0.1,
     y: Math.random() * 1.1 - 0.05,
-    r: 18 + Math.random() * 44,
-    vx: (Math.random() - 0.5) * 0.00018,
-    vy: -0.00012 - Math.random() * 0.00018,
+    r: 18 + Math.random() * 40,
+    vx: (Math.random() - 0.5) * 0.00016,
+    vy: -0.0001 - Math.random() * 0.00016,
     phase: Math.random() * Math.PI * 2,
-    color: i % 3 === 0 ? "255, 198, 218" : i % 3 === 1 ? "255, 224, 165" : "180, 210, 255",
-    alpha: 0.05 + Math.random() * 0.09,
+    color: i % 3 === 0 ? "230, 178, 196" : i % 3 === 1 ? "225, 196, 152" : "158, 184, 228",
+    alpha: 0.035 + Math.random() * 0.06,
   }));
 
   function create3DFlake(isFar, randomY = true) {
@@ -375,26 +242,26 @@
     const z = isFar ? 580 + Math.random() * 900 : 75 + Math.random() * 505;
     return {
       isFar,
-      isCrystal: !isFar && z > 195 && Math.random() < 0.42,
+      isCrystal: !isFar && z > 195 && Math.random() < 0.36,
       x: (Math.random() - 0.5) * spreadX + vw * 0.5,
       y: randomY ? (Math.random() - 0.5) * spreadY + vh * 0.5 : -vh * 0.6,
       z,
-      baseSize: isFar ? 5 + Math.random() * 5 : z < 195 ? 20 + Math.random() * 20 : 12 + Math.random() * 12,
-      vy: isFar ? 0.55 + Math.random() * 0.8 : 0.85 + Math.random() * 1.4,
-      vz: (Math.random() - 0.5) * 0.45,
-      swayFreq: 0.008 + Math.random() * 0.015,
-      swayAmp: 0.4 + Math.random() * 0.9,
+      baseSize: isFar ? 4 + Math.random() * 4.5 : z < 195 ? 16 + Math.random() * 16 : 10 + Math.random() * 10,
+      vy: isFar ? 0.5 + Math.random() * 0.7 : 0.75 + Math.random() * 1.2,
+      vz: (Math.random() - 0.5) * 0.4,
+      swayFreq: 0.008 + Math.random() * 0.014,
+      swayAmp: 0.35 + Math.random() * 0.8,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.025,
+      vRot: (Math.random() - 0.5) * 0.022,
       tilt: Math.random() * Math.PI * 2,
-      vTilt: 0.015 + Math.random() * 0.025,
-      alpha: isFar ? 0.25 + Math.random() * 0.4 : z < 195 ? 0.28 + Math.random() * 0.35 : 0.55 + Math.random() * 0.4,
+      vTilt: 0.014 + Math.random() * 0.022,
+      alpha: isFar ? 0.16 + Math.random() * 0.24 : z < 195 ? 0.18 + Math.random() * 0.24 : 0.34 + Math.random() * 0.3,
     };
   }
 
-  const FAR_COUNT = vw < 640 ? 90 : 145;
-  const NEAR_COUNT = vw < 640 ? 60 : 95;
+  const FAR_COUNT = vw < 640 ? 70 : 120;
+  const NEAR_COUNT = vw < 640 ? 45 : 78;
   const farFlakes = Array.from({ length: FAR_COUNT }, () => create3DFlake(true, true));
   const nearFlakes = Array.from({ length: NEAR_COUNT }, () => create3DFlake(false, true));
 
@@ -437,7 +304,6 @@
 
     if (f.isCrystal) {
       ctx.rotate(f.rot);
-      // Co dãn theo cos để tạo cảm giác tinh thể tuyết lật xoay 3D thật
       ctx.scale(Math.max(0.22, Math.abs(Math.cos(f.tilt))), 1);
       ctx.drawImage(crystalSprite, -size / 2, -size / 2, size, size);
     } else {
@@ -453,7 +319,6 @@
     const centerX = vw * 0.5;
     const centerY = vh * 0.5;
 
-    // Đưa camera lắc nhẹ tự nhiên trên mobile hoặc bám theo chuột trên máy tính
     const autoSwayX = Math.sin(snowTime * 0.45) * 18;
     const autoSwayY = Math.cos(snowTime * 0.35) * 10;
     camX += (camTargetX + autoSwayX - camX) * 0.04;
@@ -461,7 +326,6 @@
 
     const windX = Math.sin(snowTime * 0.32) * 0.55;
 
-    // TẦNG NỀN 3D PHÍA SAU (#snow-bg-canvas)
     if (bgSkyCache) {
       snowBgCtx.drawImage(bgSkyCache, 0, 0, vw, vh);
     } else {
@@ -470,8 +334,8 @@
 
     for (const s of bgStars) {
       s.phase += s.speed;
-      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
-      snowBgCtx.fillStyle = `rgba(240, 245, 255, ${a})`;
+      const a = 0.16 + 0.36 * (0.5 + 0.5 * Math.sin(s.phase));
+      snowBgCtx.fillStyle = `rgba(228, 234, 248, ${a})`;
       snowBgCtx.beginPath();
       snowBgCtx.arc(s.x * vw + camX * 0.06, s.y * vh + camY * 0.06, s.r, 0, Math.PI * 2);
       snowBgCtx.fill();
@@ -502,7 +366,6 @@
       stepAndDraw3DFlake(snowBgCtx, f, windX * 0.6, centerX, centerY);
     }
 
-    // TẦNG TUYẾT 3D TRUNG & GẦN PHÍA TRƯỚC (#snow-canvas)
     snowCtx.clearRect(0, 0, vw, vh);
     for (const f of nearFlakes) {
       stepAndDraw3DFlake(snowCtx, f, windX, centerX, centerY);
@@ -531,9 +394,10 @@
   });
 
   /* =========================================================
-     3. HIỆU ỨNG HOA NỞ TẠI CHỖ TỰ NHIÊN
+     3. BẤM VÀO THƯ -> HOA NỞ -> PHÁT NHẠC & HIỆN LÁ THƯ CHÍNH
   ========================================================= */
   let isAnimating = false;
+  let hasOpenedLetter = false;
   let blooms = [];
   let bloomStart = 0;
 
@@ -608,12 +472,13 @@
   }
 
   function startFlowerTransition() {
-    if (isAnimating) return;
+    if (isAnimating || hasOpenedLetter) return;
     isAnimating = true;
+    hasOpenedLetter = true;
 
-    // Mở khóa phiên âm thanh & phát nhạc mở đầu có tiếng đồng bộ ngay trong cú chạm phong bì
+    // Chỉ khi người dùng bấm vào phong bì thư mới mở khóa âm thanh và bắt đầu phát nhạc
     unlockParentAudioContext();
-    ensureAudioActiveOnGesture();
+    startMusicFromEnvelopeClick();
 
     const rect = openBtn.getBoundingClientRect();
     const originX = rect.left + rect.width / 2 || vw / 2;
@@ -623,26 +488,27 @@
     buildOrganicBlooms(originX, originY);
 
     let switchedStage = false;
-    let revealedFirstStory = false;
+    let revealedLetter = false;
     bloomStart = performance.now();
 
     const COVER_TIME = 3000;
     const FADE_START = 3650;
-    const STORY_REVEAL_TIME = 4350;
+    const LETTER_REVEAL_TIME = 4350;
     const END_TIME = 5900;
 
     function frame(now) {
       const elapsed = now - bloomStart;
       bloomCtx.clearRect(0, 0, vw, vh);
 
+      // Màn sương tối ấm dịu mắt thay vì lóe sáng trắng vào buổi tối
       let veilAlpha = 0;
       if (elapsed > 900 && elapsed < FADE_START) {
-        veilAlpha = Math.min(0.75, ((elapsed - 900) / 1800) * 0.75);
+        veilAlpha = Math.min(0.68, ((elapsed - 900) / 1800) * 0.68);
       } else if (elapsed >= FADE_START) {
-        veilAlpha = Math.max(0, 0.75 * (1 - (elapsed - FADE_START) / 1600));
+        veilAlpha = Math.max(0, 0.68 * (1 - (elapsed - FADE_START) / 1600));
       }
       if (veilAlpha > 0.01) {
-        bloomCtx.fillStyle = `rgba(253, 240, 244, ${veilAlpha})`;
+        bloomCtx.fillStyle = `rgba(18, 14, 24, ${veilAlpha})`;
         bloomCtx.fillRect(0, 0, vw, vh);
       }
 
@@ -656,11 +522,9 @@
         letterStage.setAttribute("aria-hidden", "false");
       }
 
-      // Trong ngưỡng < 5s để giữ quyền phát tự động trên mobile, hiện ảnh 1 + chữ hiện từng chữ và đổi sang NEGAV 0:24
-      if (!revealedFirstStory && elapsed >= STORY_REVEAL_TIME) {
-        revealedFirstStory = true;
-        openStoryAt(0, { immediate: true });
-        switchToTrack("story");
+      if (!revealedLetter && elapsed >= LETTER_REVEAL_TIME) {
+        revealedLetter = true;
+        openMainLetterView();
       }
 
       for (const b of blooms) {
@@ -711,354 +575,36 @@
   openBtn.addEventListener("click", startFlowerTransition);
 
   /* =========================================================
-     4. TRÌNH CHIẾU 5 ẢNH DẠNG THƯ + CHỮ HIỆN TỪNG CHỮ MỘT & GALLERY
+     4. HIỆN LÁ THƯ CHÍNH MƯỢT MÀ THEO TỪNG ĐOẠN
   ========================================================= */
-  let supportsDisplayTransition;
-  function canTransitionDisplay() {
-    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-    if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
-      supportsDisplayTransition = false;
-      return false;
-    }
-    const probe = document.createElement("div");
-    probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
-    document.body.appendChild(probe);
-    getComputedStyle(probe).display;
-    probe.style.display = "none";
-    supportsDisplayTransition = getComputedStyle(probe).display === "block";
-    probe.remove();
-    return supportsDisplayTransition;
-  }
+  function openMainLetterView() {
+    const revealItems = [
+      storyLetterKicker,
+      storyLetterTitle,
+      ...Array.from(storyLetterBody.querySelectorAll("p")),
+      storyLetterSign,
+    ].filter(Boolean);
 
-  async function hideStagePanel(el) {
-    if (!el || el.hidden) return;
-    if (canTransitionDisplay()) {
-      el.hidden = true;
-    } else {
-      el.setAttribute("data-closing", "");
-    }
-    const animations = el.getAnimations();
-    if (animations.length > 0) {
-      await Promise.race([
-        Promise.allSettled(animations.map((a) => a.finished)),
-        new Promise((r) => setTimeout(r, 700)),
-      ]);
-    }
-    if (el.hasAttribute("data-closing")) {
-      el.removeAttribute("data-closing");
-      el.hidden = true;
-    }
-  }
-
-  function showStagePanel(el) {
-    if (!el) return;
-    el.removeAttribute("data-closing");
-    el.hidden = false;
-  }
-
-  function getPhotoLines(item) {
-    if (savedMessages[item.id] !== undefined) {
-      const split = savedMessages[item.id]
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return split.length ? split : [savedMessages[item.id]];
-    }
-    return item.lines;
-  }
-
-  function appendTypedWords(targetEl, text, startCharIndex = 0) {
-    let charIdx = startCharIndex;
-    const parts = text.split(/(\s+)/);
-    for (const part of parts) {
-      if (!part) continue;
-      if (/^\s+$/.test(part)) {
-        targetEl.appendChild(document.createTextNode(" "));
-        continue;
-      }
-      const wordSpan = document.createElement("span");
-      wordSpan.className = "tw-word";
-      for (const ch of Array.from(part)) {
-        const chSpan = document.createElement("span");
-        chSpan.className = "tw-char";
-        chSpan.style.setProperty("--char-i", String(charIdx++));
-        chSpan.textContent = ch;
-        wordSpan.appendChild(chSpan);
-      }
-      targetEl.appendChild(wordSpan);
-    }
-    return charIdx;
-  }
-
-  function buildCharRevealParagraph(text, startCharIndex = 0) {
-    const p = document.createElement("p");
-    const nextOffset = appendTypedWords(p, text, startCharIndex);
-    return { p, nextOffset };
-  }
-
-  function collapseEditableToPlainText(containerEl) {
-    containerEl.classList.add("is-editing");
-    const paragraphs = Array.from(containerEl.querySelectorAll("p"));
-    if (paragraphs.length > 0) {
-      paragraphs.forEach((p) => {
-        p.textContent = p.textContent;
-      });
-    } else if (containerEl.querySelector(".tw-char, .tw-word")) {
-      containerEl.textContent = containerEl.textContent;
-    }
-  }
-
-  function renderStoryLines(item) {
-    storyLinesEl.classList.remove("is-editing");
-    storyLinesEl.innerHTML = "";
-    const lines = getPhotoLines(item);
-    let offset = 0;
-    lines.forEach((line) => {
-      const { p, nextOffset } = buildCharRevealParagraph(line, offset);
-      storyLinesEl.appendChild(p);
-      offset = nextOffset + 8;
-    });
-  }
-
-  function renderStoryContent(index) {
-    currentStoryIndex = Math.max(0, Math.min(STORY_COUNT - 1, index));
-    const item = MEMORIES[currentStoryIndex];
-
-    storyPhotoImg.src = item.src;
-    storyPhotoImg.alt = item.caption;
-    storyKicker.textContent = `KỶ NIỆM ${currentStoryIndex + 1} / ${STORY_COUNT}`;
-    storyCaption.textContent = item.caption;
-    const nextActionLabel =
-      currentStoryIndex < STORY_COUNT - 1 ? "Ảnh tiếp theo" : "Đọc lá thư";
-    if (storyNextLabel) {
-      storyNextLabel.textContent = nextActionLabel;
-    } else if (storyNextBtn) {
-      storyNextBtn.setAttribute("aria-label", nextActionLabel);
-    }
-
-    const dots = storyDots.querySelectorAll("span");
-    dots.forEach((dot, i) => {
-      dot.classList.toggle("is-active", i === currentStoryIndex);
-      dot.classList.toggle("is-passed", i < currentStoryIndex);
+    revealItems.forEach((el, idx) => {
+      el.classList.add("reveal-para");
+      el.style.setProperty("--para-i", String(idx));
     });
 
-    renderStoryLines(item);
-  }
-
-  async function openStoryAt(index, { immediate = false } = {}) {
-    await Promise.all([hideStagePanel(storyLetterView), hideStagePanel(memoryDesk)]);
-    renderStoryContent(index);
-    if (immediate) {
-      storyCard.classList.remove("is-switching");
-    }
-    showStagePanel(storyShowcase);
-  }
-
-  function advanceStory() {
-    if (isStorySwitching) return;
-
-    // Trên mobile, tận dụng cú chạm chuyển ảnh để bảo đảm âm thanh đang phát có tiếng
-    unlockParentAudioContext();
-    ensureAudioActiveOnGesture();
-
-    if (currentStoryIndex < STORY_COUNT - 1) {
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      if (reduceMotion) {
-        renderStoryContent(currentStoryIndex + 1);
-        return;
-      }
-
-      isStorySwitching = true;
-      storyCard.classList.add("is-switching");
-      setTimeout(() => {
-        renderStoryContent(currentStoryIndex + 1);
-        requestAnimationFrame(() => {
-          storyCard.classList.remove("is-switching");
-          isStorySwitching = false;
-        });
-      }, 300);
-    } else {
-      openProgressiveLetter();
-    }
-  }
-
-  storyNextBtn.addEventListener("click", advanceStory);
-
-  storyLinesEl.addEventListener("focus", () => {
-    collapseEditableToPlainText(storyLinesEl);
-  });
-
-  storyLinesEl.addEventListener("blur", () => {
-    storyLinesEl.classList.remove("is-editing");
-  });
-
-  storyLinesEl.addEventListener("input", () => {
-    const item = MEMORIES[currentStoryIndex];
-    const paragraphs = Array.from(storyLinesEl.querySelectorAll("p"))
-      .map((p) => p.textContent.trim())
-      .filter(Boolean);
-    const rawText = paragraphs.length ? paragraphs.join("\n") : storyLinesEl.innerText.trim();
-    savedMessages[item.id] = rawText;
-    try {
-      localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(savedMessages));
-    } catch {}
-  });
-
-  function applyCharRevealToLetter(titleEl, bodyEl, signEl, staticEls = []) {
-    staticEls.forEach((el, idx) => {
-      if (!el) return;
-      el.classList.add("reveal-letter-static");
-      el.style.setProperty("--static-i", String(idx));
-    });
-
-    let offset = 0;
-    if (titleEl) {
-      const rawTitle = titleEl.textContent;
-      titleEl.textContent = "";
-      offset = appendTypedWords(titleEl, rawTitle, offset) + 6;
-    }
-
-    const paragraphs = Array.from(bodyEl.querySelectorAll("p"));
-    const plainTexts = paragraphs.length
-      ? paragraphs.map((p) => p.textContent.trim()).filter(Boolean)
-      : [bodyEl.textContent.trim()].filter(Boolean);
-
-    bodyEl.classList.remove("is-editing");
-    bodyEl.innerHTML = "";
-    plainTexts.forEach((txt) => {
-      const { p, nextOffset } = buildCharRevealParagraph(txt, offset);
-      bodyEl.appendChild(p);
-      offset = nextOffset + 10;
-    });
-
-    if (signEl) {
-      const rawSign = signEl.textContent;
-      signEl.textContent = "";
-      appendTypedWords(signEl, rawSign, offset + 6);
-    }
-  }
-
-  async function openProgressiveLetter() {
-    await Promise.all([hideStagePanel(storyShowcase), hideStagePanel(memoryDesk)]);
-
-    storyLetterTitle.textContent = letterTitleEl.textContent;
-    storyLetterBody.innerHTML = cleanLetterBodyHtml(letterBodyEl.innerHTML);
-    storyLetterSign.textContent = letterSignEl.textContent;
-
-    const kickerEl = document.getElementById("story-letter-kicker");
-    const actionsEl = storyLetterView.querySelector(".story-letter-actions");
-    applyCharRevealToLetter(storyLetterTitle, storyLetterBody, storyLetterSign, [kickerEl, actionsEl]);
-
-    showStagePanel(storyLetterView);
+    storyLetterView.removeAttribute("data-closing");
+    storyLetterView.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  async function openMemoryDesk() {
-    await Promise.all([hideStagePanel(storyShowcase), hideStagePanel(storyLetterView)]);
-    showStagePanel(memoryDesk);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  openDeskBtn.addEventListener("click", () => {
-    // Gọi switchToTrack đồng bộ ngay trong click để giữ nguyên user activation trên điện thoại
-    unlockParentAudioContext();
-    switchToTrack("landing");
-    openMemoryDesk();
-  });
-
-  function showGalleryPhoto(index) {
-    currentPhotoIndex = (index + MEMORIES.length) % MEMORIES.length;
-    const item = MEMORIES[currentPhotoIndex];
-    modalPhotoImg.src = item.src;
-    modalPhotoImg.alt = item.caption;
-    modalPhotoCaption.textContent = item.caption;
-    modalPhotoCounter.textContent = `${currentPhotoIndex + 1} / ${MEMORIES.length}`;
-    modalPhotoMessage.textContent = getPhotoLines(item).join(" ");
-  }
-
-  modalPhotoMessage.addEventListener("input", () => {
-    const item = MEMORIES[currentPhotoIndex];
-    savedMessages[item.id] = modalPhotoMessage.textContent;
-    try {
-      localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(savedMessages));
-    } catch {}
-  });
-
-  function closeAllModals() {
-    letterModal.hidden = true;
-    photoModal.hidden = true;
-  }
-
-  openLetterCardBtn.addEventListener("click", () => {
-    letterBodyEl.innerHTML = cleanLetterBodyHtml(letterBodyEl.innerHTML);
-    applyCharRevealToLetter(letterTitleEl, letterBodyEl, letterSignEl);
-    letterModal.hidden = false;
-  });
-
-  openPhotoBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.index || 0);
-      showGalleryPhoto(idx);
-      photoModal.hidden = false;
-    });
-  });
-
-  prevPhotoBtn.addEventListener("click", () => showGalleryPhoto(currentPhotoIndex - 1));
-  nextPhotoBtn.addEventListener("click", () => showGalleryPhoto(currentPhotoIndex + 1));
-
-  [letterModal, photoModal].forEach((modal) => {
-    modal.querySelector(".modal-backdrop").addEventListener("click", closeAllModals);
-    modal.querySelector(".modal-close").addEventListener("click", closeAllModals);
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllModals();
-    if (!photoModal.hidden && document.activeElement !== modalPhotoMessage) {
-      if (e.key === "ArrowLeft") showGalleryPhoto(currentPhotoIndex - 1);
-      if (e.key === "ArrowRight") showGalleryPhoto(currentPhotoIndex + 1);
-    }
-  });
-
-  // Hỗ trợ vuốt trái/phải xem ảnh trên điện thoại
-  let touchStartX = 0;
-  photoModal.addEventListener(
-    "touchstart",
-    (e) => {
-      touchStartX = e.changedTouches[0]?.clientX || 0;
-    },
-    { passive: true }
-  );
-  photoModal.addEventListener(
-    "touchend",
-    (e) => {
-      if (e.target === modalPhotoMessage) return;
-      const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-      if (Math.abs(dx) > 45) {
-        showGalleryPhoto(dx < 0 ? currentPhotoIndex + 1 : currentPhotoIndex - 1);
-      }
-    },
-    { passive: true }
-  );
-
-  let toastTimer = null;
-  openWaxSealBtn.addEventListener("click", () => {
-    sealToast.classList.add("is-visible");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      sealToast.classList.remove("is-visible");
-    }, 3000);
-  });
 
   /* =========================================================
-     5. YOUTUBE IFRAME PLAYER (MỞ TRANG -> NEGAV 0:24 -> DANGRANGTO 1:26)
+     5. YOUTUBE IFRAME PLAYER (CHỈ PHÁT KHI BẤM VÀO THƯ)
   ========================================================= */
   let ytPlayer = null;
   let ytReady = false;
-  let currentTrackKey = "landing";
-  let pendingSwitchKey = null;
-  let pendingManualPlay = false;
+  let pendingPlayOnOpen = false;
+  let needsGestureRescue = false;
   let userPausedManually = false;
-  let isSwitchingTrack = false;
+  let hasSeekedInitialStart = false;
+  let userScrubbedSeek = false;
   let isPlaying = false;
   let progressTimer = null;
 
@@ -1075,23 +621,21 @@
     musicStatusNote.hidden = false;
   }
 
-  function updateMusicUI(trackKey) {
-    const t = TRACKS[trackKey];
-    if (!t) return;
-    if (musicSongTitle) musicSongTitle.textContent = t.title;
-    if (musicSongArtist) musicSongArtist.textContent = t.artist;
+  function initMusicUI() {
+    if (musicSongTitle) musicSongTitle.textContent = TRACK.title;
+    if (musicSongArtist) musicSongArtist.textContent = TRACK.artist;
     if (coverPoster) {
-      coverPoster.src = t.cover;
-      coverPoster.alt = `${t.artist} - ${t.title}`;
+      coverPoster.src = TRACK.cover;
+      coverPoster.alt = `${TRACK.artist} - ${TRACK.title}`;
     }
     if (restart126Btn) {
-      restart126Btn.textContent = t.restartLabel;
-      restart126Btn.title = t.restartTitle;
+      restart126Btn.textContent = TRACK.restartLabel;
+      restart126Btn.title = TRACK.restartTitle;
     }
-    seekSlider.max = String(t.defaultTotal);
-    seekSlider.value = String(t.startAt);
-    timeCurrentEl.textContent = formatTime(t.startAt);
-    timeTotalEl.textContent = formatTime(t.defaultTotal);
+    seekSlider.max = String(TRACK.defaultTotal);
+    seekSlider.value = String(TRACK.startAt);
+    timeCurrentEl.textContent = formatTime(TRACK.startAt);
+    timeTotalEl.textContent = formatTime(TRACK.defaultTotal);
   }
 
   function isPlayerMuted() {
@@ -1110,88 +654,71 @@
     clearInterval(progressTimer);
     progressTimer = setInterval(() => {
       if (!ytPlayer || !ytReady || typeof ytPlayer.getCurrentTime !== "function") return;
-      const t = TRACKS[currentTrackKey];
-      const cur = ytPlayer.getCurrentTime() || t.startAt;
-      const dur = ytPlayer.getDuration() || t.defaultTotal;
-      seekSlider.max = String(Math.floor(dur));
-      seekSlider.value = String(Math.floor(cur));
-      timeCurrentEl.textContent = formatTime(cur);
-      timeTotalEl.textContent = formatTime(dur);
+      const cur = ytPlayer.getCurrentTime();
+      const dur = ytPlayer.getDuration() || TRACK.defaultTotal;
+      if (typeof cur === "number" && cur > 0) {
+        seekSlider.max = String(Math.floor(dur));
+        seekSlider.value = String(Math.floor(cur));
+        timeCurrentEl.textContent = formatTime(cur);
+        timeTotalEl.textContent = formatTime(dur);
+      }
     }, 400);
   }
 
-  function attemptStartLandingPlayback(retryCount = 0) {
-    if (!ytPlayer || !ytReady || currentTrackKey !== "landing") return;
-    if (retryCount === 0) {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(100);
-      ytPlayer.seekTo(TRACKS.landing.startAt, true);
-      ytPlayer.playVideo();
-    }
-
-    // Nếu trình duyệt chặn tự phát có tiếng khi mới vào trang -> giữ phát tắt tiếng sẵn, chạm lần đầu sẽ bật tiếng
-    setTimeout(() => {
-      if (!ytPlayer || !ytReady || currentTrackKey !== "landing" || userPausedManually) return;
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state === YTState.BUFFERING && retryCount < 3) {
-        attemptStartLandingPlayback(retryCount + 1);
-        return;
-      }
-      if (state !== YTState.PLAYING) {
-        ytPlayer.mute();
-        ytPlayer.seekTo(TRACKS.landing.startAt, true);
-        ytPlayer.playVideo();
-        setPlayingUI(false);
-      } else if (isPlayerMuted()) {
-        setPlayingUI(true);
-      }
-    }, 700);
-  }
-
-  function ensureAudioActiveOnGesture() {
+  function startMusicFromEnvelopeClick() {
+    if (!hasOpenedLetter) return;
     if (!ytPlayer || !ytReady) {
-      pendingManualPlay = true;
+      pendingPlayOnOpen = true;
       return;
     }
-    if (userPausedManually) return;
-    const YTState = window.YT.PlayerState;
-    const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+    userPausedManually = false;
+    needsGestureRescue = false;
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
-    if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
-      const startAt = TRACKS[currentTrackKey].startAt;
-      const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (cur < startAt - 2) ytPlayer.seekTo(startAt, true);
-      ytPlayer.playVideo();
-    }
+    ytPlayer.seekTo(TRACK.startAt, true);
+    hasSeekedInitialStart = true;
+    ytPlayer.playVideo();
     setPlayingUI(true);
+
+    setTimeout(() => {
+      if (!ytPlayer || !ytReady || !hasOpenedLetter || userPausedManually) return;
+      const YTState = window.YT.PlayerState;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
+        needsGestureRescue = true;
+        setPlayingUI(false);
+        showMusicNote("Chạm ▶ để phát nhạc từ 1:26");
+      }
+    }, 950);
   }
 
-  function onFirstUserGesture(e) {
-    if (userPausedManually) return;
+  // Chỉ hỗ trợ kích hoạt lại nếu trình duyệt mobile chặn phát bất đồng bộ SAU KHI đã bấm mở thư
+  function onPostOpenGestureRescue(e) {
+    if (!hasOpenedLetter || userPausedManually || !needsGestureRescue) return;
     if (e.target && (playPauseBtn.contains(e.target) || restart126Btn.contains(e.target))) return;
     unlockParentAudioContext();
-    if (!ytPlayer || !ytReady) {
-      pendingManualPlay = true;
-      return;
-    }
+    if (!ytPlayer || !ytReady) return;
     const YTState = window.YT.PlayerState;
     const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
     if (state !== YTState.PLAYING || isPlayerMuted()) {
-      ensureAudioActiveOnGesture();
+      ytPlayer.unMute();
+      ytPlayer.setVolume(100);
+      const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+      if (cur < TRACK.startAt - 2) ytPlayer.seekTo(TRACK.startAt, true);
+      ytPlayer.playVideo();
+      setPlayingUI(true);
+      needsGestureRescue = false;
     }
   }
 
   ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
-    document.addEventListener(evt, onFirstUserGesture, { passive: true });
+    document.addEventListener(evt, onPostOpenGestureRescue, { passive: true });
   });
 
   window.onYouTubeIframeAPIReady = function () {
-    const landing = TRACKS.landing;
     const playerVars = {
-      start: landing.startAt,
-      autoplay: 1,
+      start: TRACK.startAt,
+      autoplay: 0,
       controls: 0,
       disablekb: 1,
       fs: 0,
@@ -1205,10 +732,10 @@
       playerVars.origin = window.location.origin;
     }
 
-    updateMusicUI("landing");
+    initMusicUI();
 
     ytPlayer = new window.YT.Player("yt-player", {
-      videoId: landing.videoId,
+      videoId: TRACK.videoId,
       playerVars,
       events: {
         onReady: () => {
@@ -1224,21 +751,29 @@
           }
           syncPlayerProgress();
 
-          if (pendingSwitchKey) {
-            const key = pendingSwitchKey;
-            pendingSwitchKey = null;
-            switchToTrack(key);
-          } else if (pendingManualPlay) {
-            pendingManualPlay = false;
-            ensureAudioActiveOnGesture();
-          } else {
-            attemptStartLandingPlayback();
+          // Chỉ phát nếu người dùng đã bấm vào thư trong lúc API đang tải
+          if (hasOpenedLetter && pendingPlayOnOpen) {
+            pendingPlayOnOpen = false;
+            startMusicFromEnvelopeClick();
           }
         },
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
           if (event.data === YTState.PLAYING) {
-            isSwitchingTrack = false;
+            if (!hasOpenedLetter) {
+              ytPlayer.pauseVideo();
+              setPlayingUI(false);
+              return;
+            }
+            if (!userScrubbedSeek && !hasSeekedInitialStart) {
+              const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+              if (cur < TRACK.startAt - 2) {
+                hasSeekedInitialStart = true;
+                ytPlayer.seekTo(TRACK.startAt, true);
+              }
+            }
+            hasSeekedInitialStart = true;
+            needsGestureRescue = false;
             musicStatusNote.hidden = true;
             setPlayingUI(true);
             const dur = typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0;
@@ -1247,24 +782,21 @@
               timeTotalEl.textContent = formatTime(dur);
             }
           } else if (event.data === YTState.PAUSED) {
-            if (!isSwitchingTrack) {
-              setPlayingUI(false);
-            }
+            setPlayingUI(false);
           } else if (event.data === YTState.ENDED) {
-            const t = TRACKS[currentTrackKey];
-            ytPlayer.seekTo(t.startAt, true);
-            ytPlayer.playVideo();
+            if (hasOpenedLetter) {
+              ytPlayer.seekTo(TRACK.startAt, true);
+              ytPlayer.playVideo();
+            }
           }
         },
         onAutoplayBlocked: () => {
-          if (!ytPlayer || !ytReady) return;
-          ytPlayer.mute();
-          ytPlayer.seekTo(TRACKS[currentTrackKey].startAt, true);
-          ytPlayer.playVideo();
+          if (!hasOpenedLetter || !ytPlayer || !ytReady) return;
+          needsGestureRescue = true;
           setPlayingUI(false);
+          showMusicNote("Chạm ▶ để phát nhạc từ 1:26");
         },
         onError: () => {
-          isSwitchingTrack = false;
           setPlayingUI(false);
           if (window.location.protocol === "file:") {
             showMusicNote(
@@ -1293,55 +825,10 @@
 
   loadYouTubeAPI();
 
-  function switchToTrack(trackKey) {
-    const t = TRACKS[trackKey];
-    if (!t) return;
-    currentTrackKey = trackKey;
-    userPausedManually = false;
-    updateMusicUI(trackKey);
-
-    if (!ytPlayer || !ytReady) {
-      pendingSwitchKey = trackKey;
-      return;
-    }
-
-    isSwitchingTrack = true;
-    setPlayingUI(true);
-    ytPlayer.unMute();
-    ytPlayer.setVolume(100);
-    ytPlayer.loadVideoById({
-      videoId: t.videoId,
-      startSeconds: t.startAt,
-    });
-
-    // Tự kiểm tra lại khi chuyển bài trên điện thoại để tránh bị dừng giữa chừng
-    setTimeout(() => {
-      if (!ytPlayer || !ytReady || currentTrackKey !== trackKey || userPausedManually) return;
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YTState.PLAYING) {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-      }
-    }, 900);
-
-    setTimeout(() => {
-      isSwitchingTrack = false;
-      if (!ytPlayer || !ytReady || currentTrackKey !== trackKey || userPausedManually) return;
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
-        setPlayingUI(false);
-        showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(t.startAt)}`);
-      }
-    }, 2000);
-  }
-
   function togglePlayPause() {
     unlockParentAudioContext();
     if (!ytPlayer || !ytReady) {
-      pendingManualPlay = true;
+      if (hasOpenedLetter) pendingPlayOnOpen = true;
       return;
     }
     if (isPlaying && !isPlayerMuted()) {
@@ -1350,9 +837,14 @@
       setPlayingUI(false);
     } else {
       userPausedManually = false;
+      needsGestureRescue = false;
       ytPlayer.unMute();
       ytPlayer.setVolume(100);
-      if (typeof ytPlayer.getPlayerState !== "function" || ytPlayer.getPlayerState() !== window.YT.PlayerState.PLAYING) {
+      const YTState = window.YT.PlayerState;
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== YTState.PLAYING) {
+        const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+        if (cur < TRACK.startAt - 2) ytPlayer.seekTo(TRACK.startAt, true);
         ytPlayer.playVideo();
       }
       setPlayingUI(true);
@@ -1362,111 +854,29 @@
   playPauseBtn.addEventListener("click", togglePlayPause);
 
   restart126Btn.addEventListener("click", () => {
-    const t = TRACKS[currentTrackKey];
+    unlockParentAudioContext();
     userPausedManually = false;
-    seekSlider.value = String(t.startAt);
-    timeCurrentEl.textContent = formatTime(t.startAt);
+    needsGestureRescue = false;
+    seekSlider.value = String(TRACK.startAt);
+    timeCurrentEl.textContent = formatTime(TRACK.startAt);
     if (!ytPlayer || !ytReady) {
-      pendingManualPlay = true;
+      if (hasOpenedLetter) pendingPlayOnOpen = true;
       return;
     }
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
-    ytPlayer.seekTo(t.startAt, true);
+    ytPlayer.seekTo(TRACK.startAt, true);
     ytPlayer.playVideo();
     setPlayingUI(true);
   });
 
   seekSlider.addEventListener("input", () => {
+    userScrubbedSeek = true;
     const val = Number(seekSlider.value);
     timeCurrentEl.textContent = formatTime(val);
     if (ytPlayer && ytReady) {
       ytPlayer.seekTo(val, true);
     }
-  });
-
-  /* =========================================================
-     6. LƯU CHỈNH SỬA THƯ CHÍNH & TIÊU ĐỀ CỘT TRÁI
-  ========================================================= */
-  const LETTER_STORAGE_KEY = "chip_2111_letter_content_v1";
-  const letterTitleEl = document.getElementById("letter-modal-title");
-  const letterBodyEl = document.getElementById("letter-modal-body");
-  const letterSignEl = document.getElementById("letter-modal-sign");
-  const leftTitleEl = document.querySelector(".left-custom-title");
-
-  function cleanLetterBodyHtml(rawHtml) {
-    const tmp = document.createElement("div");
-    tmp.innerHTML = rawHtml;
-    const paragraphs = Array.from(tmp.querySelectorAll("p"));
-    if (paragraphs.length) {
-      return paragraphs
-        .map((p) => {
-          const cleanP = document.createElement("p");
-          cleanP.textContent = p.textContent;
-          return cleanP.outerHTML;
-        })
-        .join("");
-    }
-    const text = tmp.textContent.trim();
-    return text ? `<p>${text}</p>` : "";
-  }
-
-  try {
-    const savedLetter = JSON.parse(localStorage.getItem(LETTER_STORAGE_KEY) || "null");
-    if (savedLetter) {
-      if (savedLetter.title) {
-        letterTitleEl.textContent = savedLetter.title;
-        storyLetterTitle.textContent = savedLetter.title;
-      }
-      if (savedLetter.bodyHtml) {
-        const cleanHtml = cleanLetterBodyHtml(savedLetter.bodyHtml);
-        letterBodyEl.innerHTML = cleanHtml;
-        storyLetterBody.innerHTML = cleanHtml;
-      }
-      if (savedLetter.sign) {
-        letterSignEl.textContent = savedLetter.sign;
-        storyLetterSign.textContent = savedLetter.sign;
-      }
-      if (savedLetter.leftTitle) leftTitleEl.textContent = savedLetter.leftTitle;
-    }
-  } catch {}
-
-  function saveLetterEdits(source = "modal") {
-    if (source === "story") {
-      letterTitleEl.textContent = storyLetterTitle.textContent;
-      letterBodyEl.innerHTML = cleanLetterBodyHtml(storyLetterBody.innerHTML);
-      letterSignEl.textContent = storyLetterSign.textContent;
-    } else if (source === "modal") {
-      storyLetterTitle.textContent = letterTitleEl.textContent;
-      storyLetterBody.innerHTML = cleanLetterBodyHtml(letterBodyEl.innerHTML);
-      storyLetterSign.textContent = letterSignEl.textContent;
-    }
-
-    try {
-      localStorage.setItem(
-        LETTER_STORAGE_KEY,
-        JSON.stringify({
-          title: letterTitleEl.textContent,
-          bodyHtml: cleanLetterBodyHtml(letterBodyEl.innerHTML),
-          sign: letterSignEl.textContent,
-          leftTitle: leftTitleEl.textContent,
-        })
-      );
-    } catch {}
-  }
-
-  [letterTitleEl, letterBodyEl, letterSignEl, leftTitleEl].forEach((el) => {
-    if (el) el.addEventListener("input", () => saveLetterEdits("modal"));
-  });
-
-  [storyLetterTitle, storyLetterBody, storyLetterSign].forEach((el) => {
-    if (el) el.addEventListener("input", () => saveLetterEdits("story"));
-  });
-
-  [letterTitleEl, letterBodyEl, letterSignEl, storyLetterTitle, storyLetterBody, storyLetterSign].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("focus", () => collapseEditableToPlainText(el));
-    el.addEventListener("blur", () => el.classList.remove("is-editing"));
   });
 })();
 
@@ -1503,4 +913,3 @@
 
   sendVisitNotification();
 })();
-

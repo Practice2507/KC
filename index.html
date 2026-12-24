@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1424" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0d101b" />
   <title>❄️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://www.youtube.com" />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Dancing+Script:wght@600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -21,7 +22,7 @@
   <!-- Tuyết 3D tầng gần rơi phía trước -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- Trình phát YouTube nền (căn giữa phía sau thiệp, luôn active để phát liên tục trên mobile & desktop) -->
+  <!-- Trình phát YouTube nền (luôn giữ kích thước tối thiểu để phát ổn định trên mobile & desktop) -->
   <div id="yt-player-host" class="yt-player-host">
     <div id="yt-player"></div>
   </div>
@@ -47,315 +48,88 @@
   <!-- GIAI ĐOẠN 2: Canvas hiệu ứng hoa thật bung nở -->
   <canvas id="bloom-canvas" aria-hidden="true"></canvas>
 
-  <!-- GIAI ĐOẠN 3: Nền 3D tuyết rơi đêm đông lãng mạn -->
+  <!-- GIAI ĐOẠN 3: Nền đêm đông dịu mắt - Trình phát nhạc & Lá thư chính -->
   <section id="letter-stage" class="stage winter-3d-bg stage--backstage" aria-hidden="true">
-    <!-- GIAI ĐOẠN 3A: TRÌNH CHIẾU DẠNG THƯ VÀ ẢNH KÈM CHỮ HIỆN TỪNG CHỮ MỘT (5 ẢNH) -->
-    <div id="story-showcase" class="story-showcase" hidden>
-      <article class="story-card modal-scallop-card" aria-label="Trang thư và ảnh kỷ niệm">
-        <div class="story-letter-sheet modal-gold-border">
-          <div class="story-photo-stage">
-            <figure class="story-polaroid-frame">
-              <span class="story-clip" aria-hidden="true"></span>
+    <div id="story-letter-view" class="story-letter-view" hidden>
+      <div class="letter-music-layout">
+        <!-- TRÌNH PHÁT NHẠC (gọn ở trên cùng trên điện thoại, cột phải trên máy tính) -->
+        <aside class="letter-music-aside" aria-label="Trình phát nhạc">
+          <div class="art-music-card">
+            <div class="art-cover-frame">
               <img
-                id="story-photo-img"
-                src="assets/memories/streak-10.jpg"
-                alt="Ảnh kỷ niệm"
+                id="song-cover-poster"
+                class="art-cover-poster"
+                src="assets/song-cover.jpg"
+                alt="Dangrangto & DONAL - hãy đến đây bên anh trong một chiều mùa thu..."
               />
-            </figure>
-          </div>
+              <div class="art-cover-vignette" aria-hidden="true"></div>
+            </div>
 
-          <div class="story-text-panel">
-            <div class="story-progress-row">
-              <p id="story-kicker" class="story-kicker"> 1 / 5</p>
-              <div id="story-dots" class="story-dots" aria-hidden="true">
-                <span class="is-active"></span><span></span><span></span><span></span><span></span>
+            <div class="art-song-meta">
+              <div class="art-title-row">
+                <h2 id="music-song-title" class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
+                <div class="eq-bars" id="eq-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <p id="music-song-artist" class="art-song-artist">Dangrangto &amp; DONAL</p>
+            </div>
+
+            <div class="art-progress-wrap">
+              <input
+                id="seek-slider"
+                class="art-seek-slider"
+                type="range"
+                min="0"
+                max="216"
+                value="86"
+                aria-label="Tua thời gian bài hát"
+              />
+              <div class="art-time-row">
+                <span id="time-current">1:26</span>
+                <span id="time-total">3:36</span>
               </div>
             </div>
 
-            <h2 id="story-caption" class="story-caption"></h2>
-
-            <div
-              id="story-lines"
-              class="story-lines"
-              contenteditable="true"
-              spellcheck="false"
-              aria-live="polite"
-              data-placeholder="Bấm vào đây để viết lời nhắn cho bức ảnh này..."
-            ></div>
-
-            <div class="story-actions">
-              <button id="story-next-btn" class="story-next-btn" type="button">
-                <span id="story-next-label"></span>
-                <span aria-hidden="true">→</span>
+            <div class="art-controls">
+              <button id="restart-126-btn" class="art-pill-btn" type="button" title="Phát lại từ 1:26">
+                ↺ 1:26
+              </button>
+              <button id="play-pause-btn" class="art-play-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">
+                <span id="play-icon">▶</span>
               </button>
             </div>
-          </div>
-        </div>
-      </article>
-    </div>
 
-    <!-- GIAI ĐOẠN 3B: LÁ THƯ HIỆN DẦN TỪNG DÒNG -->
-    <div id="story-letter-view" class="story-letter-view" hidden>
-      <div class="story-letter-shell">
-        <div class="modal-scallop-card story-letter-card">
-          <div class="modal-gold-border">
-            <p id="story-letter-kicker" class="modal-letter-kicker reveal-letter-item" style="--letter-i: 0">
+            <p id="music-status-note" class="music-status-note" hidden></p>
+          </div>
+        </aside>
+
+        <!-- LÁ THƯ CHÍNH -->
+        <article class="evening-letter-card" aria-label="Lá thư gửi Chi">
+          <div class="evening-letter-inner">
+            <p id="story-letter-kicker" class="letter-kicker">
               24 / 12 • Merry Christmas
             </p>
-            <h2
-              id="story-letter-title"
-              class="modal-letter-title reveal-letter-item"
-              style="--letter-i: 1"
-              contenteditable="true"
-              spellcheck="false"
-            >Chi à,</h2>
-            <div
-              id="story-letter-body"
-              class="modal-letter-editable story-letter-body"
-              contenteditable="true"
-              spellcheck="false"
-              data-placeholder="Bạn có thể bấm vào đây để tự viết tâm sự của mình..."
-            ></div>
-            <p
-              id="story-letter-sign"
-              class="modal-letter-sign reveal-letter-item"
-              style="--letter-i: 6"
-              contenteditable="true"
-              spellcheck="false"
-            >TNNH ✉️</p>
-          </div>
-        </div>
+            <h1 id="story-letter-title" class="letter-title">Chi ơi,</h1>
 
-        <div class="story-letter-actions reveal-letter-item" style="--letter-i: 7">
-          <button id="open-desk-btn" class="story-next-btn story-next-btn--desk" type="button">
-            <span>Tớ muốn nói</span>
-            <span aria-hidden="true">✉️</span>
-          </button>
-        </div>
+            <div id="story-letter-body" class="letter-body">
+              <p>2026 sắp qua rồi. Cậu là người để lại trong tớ nhiều cảm xúc nhất. Tớ đã nghĩ rất lâu trước khi viết cho cậu. Tớ mong được nói thật lòng.</p>
+              <p>Tớ xin lỗi cậu. Lúc nóng giận, tớ đã nói những lời cay nghiệt với chính người tớ yêu nhất. Cậu không đáng phải nghe những lời đó, càng không đáng phải nghe từ tớ.</p>
+              <p>Tớ xin lỗi vì những lần đã hời hợt. Có những lúc cậu cần được hỏi thêm một câu, được ngồi lại nói chuyện lâu hơn một chút, mà tớ đã không nhận ra. Cậu giữ trong lòng, còn tớ lại tưởng mọi chuyện vẫn ổn. Có lúc cậu đã phải tự hỏi liệu mình có đang kỳ vọng quá nhiều ở tớ không. Cậu không hề kỳ vọng quá nhiều. Cậu chỉ muốn được yêu và được hiểu, là tớ đã làm chưa tốt.</p>
+              <p>Tớ trân trọng sự hiểu chuyện của cậu. Tớ hiểu, có những lần cậu hiểu chuyện là những lần cậu ấm ức một mình. Tớ không muốn cậu phải hiểu chuyện theo cách đó thêm nữa. Cậu được buồn, được giận, được yếu lòng. Cậu không cần phải gồng, không cần lúc nào cũng mạnh mẽ. Người tớ yêu là chính con người cậu, cậu không cần phải lúc nào cũng vui vẻ hay tỏ ra mình ổn khi ở cạnh tớ.</p>
+              <p>Tớ biết cậu đặc biệt như nào: sâu sắc, thật lòng, tốt với người mình thương. Tụi mình đã cười với nhau nhiều như thế, vậy mà có những lúc tớ để cậu buồn một mình. Thấy cậu buồn tớ đau lắm, càng đau hơn khi biết người làm cậu buồn là tớ.</p>
+              <p class="letter-heart-line">Tớ yêu cậu.</p>
+              <p>Nếu cậu cho tớ một cơ hội, tớ không đòi mọi thứ trở lại như cũ. Tớ muốn làm quen với cậu từ đầu, thật chậm theo cách mà cậu thấy thoải mái. Tớ muốn nghe cậu kể, cả những chuyện khó nói, được san sẻ bớt những gì đang đè lên cậu. Cậu không phải chỉ cho tớ từng chút cách quan tâm cậu. Tớ sẽ chủ động để ý hơn, biết hỏi han và lắng nghe thay vì đợi cậu phải nói ra mọi điều. Tớ muốn sự có mặt của tớ khiến cuộc sống của cậu nhẹ nhàng và tốt đẹp hơn, chứ không phải thêm một điều khiến cậu phải mệt mỏi.</p>
+              <p>Tớ biết niềm tin đã mất, vài dòng chữ không thể lấy lại được. Tớ chỉ mong, nếu một ngày cậu thật sự muốn, cậu có thể cho tớ cơ hội để chứng minh sự thay đổi bằng hành động.</p>
+              <p>Nếu cậu chưa sẵn sàng, hoặc câu trả lời là không. Cậu không nợ tớ một lời phản hồi nào cả. Cậu đã phải nghĩ nhiều vì tớ rồi, tớ không muốn lá thư này thành thêm một gánh nặng.</p>
+            </div>
+
+            <p id="story-letter-sign" class="letter-sign">TNNH ✉️</p>
+          </div>
+        </article>
       </div>
-    </div>
-
-    <!-- GIAI ĐOẠN 3C: BÀN KỶ NIỆM & PHONG BÌ ĐỎ NHUNG MỞ (GIỮ NGUYÊN) -->
-    <div id="memory-desk" class="memory-desk" hidden>
-      <!-- CỘT TRÁI: Tiêu đề 21/11 + Thư - Hoa - Khăn -->
-      <aside class="side-memories side-memories--left" aria-label="21/11 - Thư, Hoa và Khăn">
-        <div
-          class="left-custom-title"
-          contenteditable="true"
-          spellcheck="false"
-        >Ngày đặc biệt mà tớ chưa có cơ hội gửi cậu</div>
-
-        <button class="memory-polaroid tilt-left js-open-photo" data-index="5" type="button">
-          <div class="memory-img-wrap">
-            <img src="assets/memories/birthday-card.jpg" alt="Thiệp sinh nhật 21/11" />
-          </div>
-          <p class="memory-cap"></p>
-        </button>
-
-        <button class="memory-polaroid tilt-right-sm js-open-photo" data-index="6" type="button">
-          <div class="memory-img-wrap">
-            <img src="assets/memories/bouquet.jpg" alt="Bó hoa hồng phấn dưới ánh đèn" />
-          </div>
-          <p class="memory-cap"></p>
-        </button>
-
-        <button class="memory-polaroid tilt-left-sm js-open-photo" data-index="7" type="button">
-          <div class="memory-img-wrap">
-            <img src="assets/memories/scarf-gift.jpg" alt="Chiếc khăn thêu tên Kim Chi" />
-          </div>
-          <p class="memory-cap"></p>
-        </button>
-      </aside>
-
-      <!-- TRUNG TÂM: PHONG BÌ ĐỎ NHUNG VIỀN REN MỞ RA (ẢNH THẬT CHI TIẾT) -->
-      <div class="open-envelope-scene">
-        <div class="real-open-envelope">
-          <img
-            src="assets/burgundy-lace-open.png"
-            alt="Phong bì đỏ rượu viền ren mở"
-            class="real-open-env-base"
-          />
-
-          <!-- Bức thư lồng bên trái trong túi phong bì -->
-          <button
-            id="open-letter-card-btn"
-            class="real-letter-insert"
-            type="button"
-            aria-label="Mở thư"
-          >
-            <div class="scallop-gold-frame">
-              <span class="ornament-top" aria-hidden="true">✦ ❄ ✦</span>
-              <p class="mini-letter-heading"></p>
-              <p class="mini-letter-sub">24/12</p>
-              <p class="mini-letter-preview">
-                Anh yêu con người của em
-              </p>
-            </div>
-          </button>
-
-          <!-- 3 bức ảnh bố trí đều bên phải trong túi phong bì: Ảnh mới -> Thang máy -> Photobooth -->
-          <div class="real-photos-insert">
-            <button
-              class="photo-fan photo-fan--1 js-open-photo"
-              data-index="2"
-              type="button"
-              aria-label="Xem ảnh 03/07/2025"
-            >
-              <div class="polaroid-img-wrap">
-                <img src="assets/memories/chip-smile.jpg" alt="Khoảnh khắc nắng chiều 03/07/2025" />
-              </div>
-            </button>
-
-            <button
-              class="photo-fan photo-fan--2 js-open-photo"
-              data-index="3"
-              type="button"
-              aria-label="Xem ảnh thang máy"
-            >
-              <div class="polaroid-img-wrap">
-                <img src="assets/memories/elevator-selfie.jpg" alt="Ảnh kỷ niệm thang máy" />
-              </div>
-            </button>
-
-            <button
-              class="photo-fan photo-fan--3 js-open-photo"
-              data-index="1"
-              type="button"
-              aria-label="Xem ảnh photobooth"
-            >
-              <span class="paperclip" aria-hidden="true"></span>
-              <div class="polaroid-img-wrap">
-                <img src="assets/memories/photobooth.jpg" alt="Ảnh photobooth hồi còn yêu" />
-              </div>
-            </button>
-          </div>
-
-          <!-- Mặt trước túi phong bì cắt đúng đường ren chữ V để thư và ảnh lọt bên trong -->
-          <img
-            src="assets/burgundy-lace-open.png"
-            alt=""
-            aria-hidden="true"
-            class="real-open-env-pocket"
-          />
-
-          <!-- Vùng bấm trên nơ ren trắng -->
-          <button
-            id="open-wax-seal-btn"
-            class="open-lace-bow-hotspot"
-            type="button"
-            aria-label="Nơ ren trắng"
-          ></button>
-        </div>
-      </div>
-
-      <!-- CỘT PHẢI: TRÌNH PHÁT NHẠC NGHỆ THUẬT -->
-      <aside class="side-memories side-memories--right" aria-label="Trình phát nhạc">
-        <div class="art-music-card">
-          <div class="art-music-top">
-            <div class="eq-bars" id="eq-bars" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-
-          <div class="art-cover-frame art-player-box">
-            <img
-              id="song-cover-poster"
-              class="art-cover-poster"
-              src="assets/song-cover.jpg"
-              alt="Ảnh bìa bài hát"
-            />
-            <div class="art-cover-vignette" aria-hidden="true"></div>
-          </div>
-
-          <div class="art-song-meta">
-            <h2 id="music-song-title" class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
-            <p id="music-song-artist" class="art-song-artist">Dangrangto &amp; DONAL</p>
-          </div>
-
-          <div class="art-progress-wrap">
-            <input
-              id="seek-slider"
-              class="art-seek-slider"
-              type="range"
-              min="0"
-              max="216"
-              value="86"
-              aria-label="Tua thời gian bài hát"
-            />
-            <div class="art-time-row">
-              <span id="time-current">1:26</span>
-              <span id="time-total">3:36</span>
-            </div>
-          </div>
-
-          <div class="art-controls">
-            <button id="restart-126-btn" class="art-pill-btn" type="button" title="Phát lại từ mốc đầu">
-              ↺ 1:26
-            </button>
-            <button id="play-pause-btn" class="art-play-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">
-              <span id="play-icon">▶</span>
-            </button>
-          </div>
-
-          <p id="music-status-note" class="music-status-note" hidden></p>
-        </div>
-      </aside>
-    </div>
-
-    <div id="seal-toast" class="seal-toast" role="status" aria-live="polite">
-      
     </div>
   </section>
-
-  <!-- MODAL THƯ LỘNG LẪY -->
-  <div id="letter-modal" class="modal" hidden aria-modal="true" role="dialog" aria-label="Trang viết thư">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog modal-dialog--letter">
-      <button class="modal-close" type="button" aria-label="Đóng thư">×</button>
-      <div class="modal-scallop-card">
-        <div class="modal-gold-border">
-          <h2 id="letter-modal-title" class="modal-letter-title" contenteditable="true" spellcheck="false">Chi à,</h2>
-          <div
-            id="letter-modal-body"
-            class="modal-letter-editable"
-            contenteditable="true"
-            spellcheck="false"
-            data-placeholder="Bạn có thể bấm vào đây để tự viết tâm sự của mình..."
-          ><p>2026 sắp qua rồi. Cậu là người để lại trong tớ nhiều cảm xúc nhất.</p><p>Tớ biết ơn vì cậu đã xuất hiện trong cuộc sống của tớ, vì những sự quan tâm và cả những điều nhỏ nhặt mà cậu đã dành cho tớ.</p><p>Tớ xin lỗi vì đã nóng giận, nói những lời cay đắng với người tớ yêu nhất. Tớ đã khiến cậu phải chịu những cảm xúc nặng nề, thay vì cảm nhận được sự yêu thương mà tớ muốn dành cho cậu. Tớ cũng xin lỗi vì đã chưa biết cách xây dựng một tình yêu đúng nghĩa, để cậu phải thất vọng nhiều lần.</p><p>Tớ không muốn dối lòng mình, tớ vẫn còn yêu cậu.</p><p>Nếu có một cơ hội, tớ muốn bắt đầu thật chậm, được tìm hiểu cậu thêm một lần nữa, được trò chuyện và lắng nghe cậu, không vội vã. Tớ mong cậu có thể cảm thấy an toàn và bình yên khi ở cạnh tớ, không còn phải gồng mình hay che giấu những cảm xúc thật. Tớ muốn quan tâm, thấu hiểu cả những suy nghĩ cậu vẫn giữ trong lòng. Tớ mong sự có mặt của tớ có thể khiến cuộc sống của cậu nhẹ nhàng hơn, để cậu có thể thoải mái là chính mình.</p><p>Đó là mong muốn ở tớ, tớ biết cậu có lựa chọn của riêng mình. Tớ sẽ tiếp tục hành trình của mình, nhưng tớ vẫn mong trên hành trình ấy có cậu đồng hành.</p></div>
-          <p id="letter-modal-sign" class="modal-letter-sign" contenteditable="true" spellcheck="false">TNNH ✉️</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL GALLERY XEM 8 ẢNH KỶ NIỆM KÈM LỜI NHẮN -->
-  <div id="photo-modal" class="modal" hidden aria-modal="true" role="dialog" aria-label="Xem ảnh kỷ niệm">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog modal-dialog--photo">
-      <button class="modal-close" type="button" aria-label="Đóng ảnh">×</button>
-      <div class="modal-photo-frame">
-        <div class="modal-photo-stage">
-          <button id="prev-photo-btn" class="gallery-nav gallery-nav--prev" type="button" aria-label="Ảnh trước">‹</button>
-          <img id="modal-photo-img" src="assets/memories/streak-10.jpg" alt="Ảnh kỷ niệm" />
-          <button id="next-photo-btn" class="gallery-nav gallery-nav--next" type="button" aria-label="Ảnh tiếp theo">›</button>
-        </div>
-        <div class="modal-photo-meta">
-          <p id="modal-photo-caption" class="modal-photo-caption"></p>
-          <span id="modal-photo-counter" class="modal-photo-counter">1 / 8</span>
-        </div>
-        <div class="modal-photo-message-box">
-          <span class="modal-photo-message-label">✦ </span>
-          <p
-            id="modal-photo-message"
-            class="modal-photo-message"
-            contenteditable="true"
-            spellcheck="false"
-            data-placeholder="Bấm vào đây để viết lời nhắn cho bức ảnh này..."
-          ></p>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script src="app.js"></script>
 </body>
