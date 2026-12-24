@@ -89,11 +89,12 @@
     {
       id: "streak-10",
       src: "assets/memories/streak-10.jpg",
-      caption: "Những ngày đầu tớ tiên quen cậu",
+      caption: "Những ngày đầu tiên tớ quen cậu",
       lines: [
         "Trò chuyện cùng cậu cả ig và tik. Thói quen mỗi ngày mà tớ luôn chờ đợi",
         "Tình cờ hơn là tớ được đọc những tâm sự của cậu nữa, tớ cảm thấy mình có thêm cơ hội để hiểu cậu hơn, hiểu những điều đôi khi cậu không dễ dàng nói ra."
         ,
+        
       ],
     },
     {
