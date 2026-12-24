@@ -58,6 +58,7 @@ input {
 
 #snow-bg-canvas {
   z-index: 10;
+  background-color: #080a12;
 }
 
 #snow-canvas {
@@ -79,11 +80,11 @@ body:not(.is-landing) #snow-canvas {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 220px;
+  width: 200px;
   height: 200px;
-  opacity: 0.02;
+  opacity: 0.005;
   pointer-events: none;
-  z-index: 19;
+  z-index: 1;
   overflow: hidden;
 }
 
@@ -368,7 +369,7 @@ body:not(.is-landing) #snow-canvas {
 ========================================= */
 .art-music-card {
   width: 100%;
-  background: linear-gradient(155deg, rgba(28, 30, 46, 0.92) 0%, rgba(21, 22, 34, 0.88) 100%);
+  background: linear-gradient(155deg, rgba(28, 30, 46, 0.94) 0%, rgba(21, 22, 34, 0.92) 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-radius: 20px;
@@ -378,15 +379,15 @@ body:not(.is-landing) #snow-canvas {
     0 18px 42px rgba(4, 6, 14, 0.5),
     inset 0 1px 0 rgba(255, 240, 236, 0.06);
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px 12px;
 }
 
 .art-cover-frame {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
@@ -417,6 +418,7 @@ body:not(.is-landing) #snow-canvas {
 }
 
 .art-song-meta {
+  grid-column: 2 / -1;
   min-width: 0;
   text-align: left;
 }
@@ -477,6 +479,7 @@ body:not(.is-landing) #snow-canvas {
 }
 
 .art-controls {
+  grid-column: 3;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -509,6 +512,7 @@ body:not(.is-landing) #snow-canvas {
 }
 
 .art-pill-btn {
+  min-height: 34px;
   background: rgba(242, 194, 204, 0.1);
   border: 1px solid rgba(242, 194, 204, 0.24);
   color: var(--rose-blush);
@@ -527,8 +531,9 @@ body:not(.is-landing) #snow-canvas {
 }
 
 .art-progress-wrap {
-  grid-column: 1 / -1;
+  grid-column: 1 / 3;
   width: 100%;
+  min-width: 0;
 }
 
 .art-seek-slider {
@@ -604,6 +609,7 @@ body:not(.is-landing) #snow-canvas {
   }
 
   .art-song-meta {
+    grid-column: auto;
     text-align: center;
   }
 
@@ -615,7 +621,12 @@ body:not(.is-landing) #snow-canvas {
     font-size: 1.04rem;
   }
 
+  .art-progress-wrap {
+    grid-column: auto;
+  }
+
   .art-controls {
+    grid-column: auto;
     justify-content: center;
     gap: 16px;
   }
@@ -636,6 +647,10 @@ body:not(.is-landing) #snow-canvas {
   #letter-stage.stage--active {
     align-items: flex-start;
     padding: max(14px, env(safe-area-inset-top)) 14px max(38px, env(safe-area-inset-bottom));
+  }
+
+  .story-letter-view {
+    margin-block: 0;
   }
 }
 
@@ -716,12 +731,13 @@ body:not(.is-landing) #snow-canvas {
   }
 
   .art-pill-btn {
-    padding: 4px 8px;
+    min-height: 32px;
+    padding: 4px 9px;
     font-size: 0.7rem;
   }
 
   .art-play-btn {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
 }

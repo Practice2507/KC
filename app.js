@@ -120,6 +120,9 @@
     bloomCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     buildWinterBackdropCache();
+    if (bgSkyCache) {
+      snowBgCtx.drawImage(bgSkyCache, 0, 0, vw, vh);
+    }
   }
 
   applyCanvasSize();
@@ -735,6 +738,8 @@
     initMusicUI();
 
     ytPlayer = new window.YT.Player("yt-player", {
+      width: "200",
+      height: "200",
       videoId: TRACK.videoId,
       playerVars,
       events: {
