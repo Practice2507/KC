@@ -18,42 +18,19 @@
   const storyLetterBody = document.getElementById("story-letter-body");
   const storyLetterSign = document.getElementById("story-letter-sign");
 
-  // Cấu hình 2 bài hát trong trang:
-  // - Nhạc mở đầu: Dangrangto & DONAL (từ 1:26 = 86s)
-  // - Nhạc khi bấm vào nút cuối thư: NEGAV - Anh Đã Xứng Đáng Với Em Chưa? (từ 1:24 = 84s)
-  const TRACKS = {
-    landing: {
-      videoId: "nJ3B7xZ1eLo",
-      startAt: 86,
-      defaultTotal: 216,
-      title: "hãy đến đây bên anh trong một chiều mùa thu...",
-      artist: "Dangrangto & DONAL",
-      cover: "assets/song-cover.jpg",
-      restartLabel: "↺ 1:26",
-      restartTitle: "Phát lại từ 1:26",
-    },
-    letterSong: {
-      videoId: "VX_6k5Hwu2U",
-      startAt: 84,
-      defaultTotal: 253,
-      title: "Anh Đã Xứng Đáng Với Em Chưa?",
-      artist: "NEGAV (prod. by KADO)",
-      cover: "assets/song-cover-negav.jpg",
-      restartLabel: "↺ 1:24",
-      restartTitle: "Phát lại từ 1:24",
-    },
+  // Cấu hình bài hát duy nhất: Dangrangto & DONAL (từ 1:26 = 86s)
+  const TRACK = {
+    videoId: "nJ3B7xZ1eLo",
+    startAt: 86,
+    title: "hãy đến đây bên anh trong một chiều mùa thu...",
+    artist: "Dangrangto & DONAL",
+    cover: "assets/song-cover.jpg",
   };
-
-  // Tải trước ảnh bìa bài hát thứ 2 để chuyển bài mượt mà
-  const preloadLetterCover = new Image();
-  preloadLetterCover.src = TRACKS.letterSong.cover;
 
   const musicSongTitle = document.getElementById("music-song-title");
   const musicSongArtist = document.getElementById("music-song-artist");
   const eqBars = document.getElementById("eq-bars");
   const coverPoster = document.getElementById("song-cover-poster");
-  const letterSongBtn = document.getElementById("letter-song-btn");
-  const letterSongIcon = document.getElementById("letter-song-icon");
   const musicStatusNote = document.getElementById("music-status-note");
 
   let vw = window.innerWidth;
@@ -617,27 +594,9 @@
   ========================================================= */
   let ytPlayer = null;
   let ytReady = false;
-  let currentTrackKey = "landing";
-  let pendingTrackKey = null;
   let pendingPlayOnOpen = false;
   let needsGestureRescue = false;
-  let userPausedManually = false;
-  let isSwitchingTrack = false;
   let hasSeekedInitialStart = false;
-  let userScrubbedSeek = false;
-  let isPlaying = false;
-  let progressTimer = null;
-
-  function activeTrack() {
-    return TRACKS[currentTrackKey] || TRACKS.landing;
-  }
-
-  function formatTime(sec) {
-    const sTotal = Math.max(0, Math.floor(sec));
-    const m = Math.floor(sTotal / 60);
-    const s = sTotal % 60;
-    return `${m}:${s.toString().padStart(2, "0")}`;
-  }
 
   function showMusicNote(msg) {
     if (!musicStatusNote) return;
@@ -645,13 +604,12 @@
     musicStatusNote.hidden = false;
   }
 
-  function updateMusicUI(trackKey = currentTrackKey) {
-    const t = TRACKS[trackKey] || TRACKS.landing;
-    if (musicSongTitle) musicSongTitle.textContent = t.title;
-    if (musicSongArtist) musicSongArtist.textContent = t.artist;
+  function updateMusicUI() {
+    if (musicSongTitle) musicSongTitle.textContent = TRACK.title;
+    if (musicSongArtist) musicSongArtist.textContent = TRACK.artist;
     if (coverPoster) {
-      coverPoster.src = t.cover;
-      coverPoster.alt = `${t.artist} - ${t.title}`;
+      coverPoster.src = TRACK.cover;
+      coverPoster.alt = `${TRACK.artist} - ${TRACK.title}`;
     }
   }
 
@@ -660,120 +618,49 @@
   }
 
   function setPlayingUI(playing) {
-    isPlaying = playing;
     const audiblePlaying = playing && !isPlayerMuted();
     eqBars.classList.toggle("is-playing", audiblePlaying);
     coverPoster.parentElement.classList.toggle("is-playing", audiblePlaying);
-
-    if (letterSongBtn) {
-      const isLetterTrack = currentTrackKey === "letterSong";
-      const isLetterTrackPlaying = isLetterTrack && audiblePlaying;
-      letterSongBtn.classList.toggle("is-playing", isLetterTrackPlaying);
-      if (letterSongIcon) {
-        letterSongIcon.textContent = isLetterTrackPlaying ? "❚❚" : "▶";
-      }
-    }
-  }
-
-  function syncPlayerProgress() {
-    clearInterval(progressTimer);
   }
 
   function startMusicFromEnvelopeClick() {
     if (!hasOpenedLetter) return;
-    const t = activeTrack();
     if (!ytPlayer || !ytReady) {
       pendingPlayOnOpen = true;
       return;
     }
-    userPausedManually = false;
     needsGestureRescue = false;
     ytPlayer.unMute();
     ytPlayer.setVolume(100);
-    ytPlayer.seekTo(t.startAt, true);
+    ytPlayer.seekTo(TRACK.startAt, true);
     hasSeekedInitialStart = true;
     ytPlayer.playVideo();
     setPlayingUI(true);
 
     setTimeout(() => {
-      if (!ytPlayer || !ytReady || !hasOpenedLetter || userPausedManually) return;
+      if (!ytPlayer || !ytReady || !hasOpenedLetter) return;
       const YTState = window.YT.PlayerState;
       const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
       if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
         needsGestureRescue = true;
         setPlayingUI(false);
-        showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(activeTrack().startAt)}`);
+        showMusicNote("Chạm vào màn hình để phát nhạc từ 1:26");
       }
     }, 950);
-  }
-
-  function switchToTrack(trackKey) {
-    const t = TRACKS[trackKey];
-    if (!t) return;
-    currentTrackKey = trackKey;
-    userPausedManually = false;
-    needsGestureRescue = false;
-    userScrubbedSeek = false;
-    hasSeekedInitialStart = false;
-    updateMusicUI(trackKey);
-
-    if (!ytPlayer || !ytReady) {
-      pendingTrackKey = trackKey;
-      pendingPlayOnOpen = true;
-      setPlayingUI(true);
-      return;
-    }
-
-    isSwitchingTrack = true;
-    setPlayingUI(true);
-    ytPlayer.unMute();
-    ytPlayer.setVolume(100);
-    ytPlayer.loadVideoById({
-      videoId: t.videoId,
-      startSeconds: t.startAt,
-    });
-
-    setTimeout(() => {
-      if (!ytPlayer || !ytReady || currentTrackKey !== trackKey || userPausedManually) return;
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YTState.PLAYING) {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-      }
-    }, 950);
-
-    setTimeout(() => {
-      if (currentTrackKey !== trackKey) return;
-      isSwitchingTrack = false;
-      if (!ytPlayer || !ytReady || userPausedManually) return;
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YTState.PLAYING && state !== YTState.BUFFERING) {
-        needsGestureRescue = true;
-        setPlayingUI(false);
-        showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(t.startAt)}`);
-      }
-    }, 2200);
   }
 
   // Chỉ hỗ trợ kích hoạt lại nếu trình duyệt mobile chặn phát bất đồng bộ SAU KHI đã bấm mở thư
-  function onPostOpenGestureRescue(e) {
-    if (!hasOpenedLetter || userPausedManually || !needsGestureRescue) return;
-    if (e.target && letterSongBtn && letterSongBtn.contains(e.target)) {
-      return;
-    }
+  function onPostOpenGestureRescue() {
+    if (!hasOpenedLetter || !needsGestureRescue) return;
     unlockParentAudioContext();
     if (!ytPlayer || !ytReady) return;
-    const t = activeTrack();
     const YTState = window.YT.PlayerState;
     const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
     if (state !== YTState.PLAYING || isPlayerMuted()) {
       ytPlayer.unMute();
       ytPlayer.setVolume(100);
       const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (cur < t.startAt - 2) ytPlayer.seekTo(t.startAt, true);
+      if (cur < TRACK.startAt - 2) ytPlayer.seekTo(TRACK.startAt, true);
       ytPlayer.playVideo();
       setPlayingUI(true);
       needsGestureRescue = false;
@@ -785,9 +672,8 @@
   });
 
   window.onYouTubeIframeAPIReady = function () {
-    const landing = TRACKS.landing;
     const playerVars = {
-      start: landing.startAt,
+      start: TRACK.startAt,
       autoplay: 0,
       controls: 0,
       disablekb: 1,
@@ -802,12 +688,12 @@
       playerVars.origin = window.location.origin;
     }
 
-    updateMusicUI("landing");
+    updateMusicUI();
 
     ytPlayer = new window.YT.Player("yt-player", {
       width: "200",
       height: "200",
-      videoId: landing.videoId,
+      videoId: TRACK.videoId,
       playerVars,
       events: {
         onReady: () => {
@@ -821,37 +707,25 @@
             iframeEl.removeAttribute("allowfullscreen");
             iframeEl.style.pointerEvents = "none";
           }
-          syncPlayerProgress();
 
-          if (pendingTrackKey) {
-            const key = pendingTrackKey;
-            pendingTrackKey = null;
-            pendingPlayOnOpen = false;
-            switchToTrack(key);
-          } else if (hasOpenedLetter && pendingPlayOnOpen) {
+          if (hasOpenedLetter && pendingPlayOnOpen) {
             pendingPlayOnOpen = false;
             startMusicFromEnvelopeClick();
           }
         },
         onStateChange: (event) => {
           const YTState = window.YT.PlayerState;
-          const t = activeTrack();
           if (event.data === YTState.PLAYING) {
             if (!hasOpenedLetter) {
               ytPlayer.pauseVideo();
               setPlayingUI(false);
               return;
             }
-            const loadedVideoId = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData()?.video_id : null;
-            if (loadedVideoId && loadedVideoId !== t.videoId) {
-              return;
-            }
-            isSwitchingTrack = false;
-            if (!userScrubbedSeek && !hasSeekedInitialStart) {
+            if (!hasSeekedInitialStart) {
               const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-              if (cur < t.startAt - 2) {
+              if (cur < TRACK.startAt - 2) {
                 hasSeekedInitialStart = true;
-                ytPlayer.seekTo(t.startAt, true);
+                ytPlayer.seekTo(TRACK.startAt, true);
               }
             }
             hasSeekedInitialStart = true;
@@ -859,25 +733,21 @@
             musicStatusNote.hidden = true;
             setPlayingUI(true);
           } else if (event.data === YTState.PAUSED) {
-            if (!isSwitchingTrack) {
-              setPlayingUI(false);
-            }
+            setPlayingUI(false);
           } else if (event.data === YTState.ENDED) {
             if (hasOpenedLetter) {
-              ytPlayer.seekTo(t.startAt, true);
+              ytPlayer.seekTo(TRACK.startAt, true);
               ytPlayer.playVideo();
             }
           }
         },
         onAutoplayBlocked: () => {
           if (!hasOpenedLetter || !ytPlayer || !ytReady) return;
-          isSwitchingTrack = false;
           needsGestureRescue = true;
           setPlayingUI(false);
-          showMusicNote(`Chạm ▶ để phát nhạc từ ${formatTime(activeTrack().startAt)}`);
+          showMusicNote("Chạm vào màn hình để phát nhạc từ 1:26");
         },
         onError: () => {
-          isSwitchingTrack = false;
           setPlayingUI(false);
           if (window.location.protocol === "file:") {
             showMusicNote(
@@ -905,44 +775,6 @@
   }
 
   loadYouTubeAPI();
-
-  function togglePlayPause() {
-    unlockParentAudioContext();
-    const t = activeTrack();
-    if (!ytPlayer || !ytReady) {
-      if (hasOpenedLetter) pendingPlayOnOpen = true;
-      return;
-    }
-    if (isPlaying && !isPlayerMuted()) {
-      userPausedManually = true;
-      ytPlayer.pauseVideo();
-      setPlayingUI(false);
-    } else {
-      userPausedManually = false;
-      needsGestureRescue = false;
-      ytPlayer.unMute();
-      ytPlayer.setVolume(100);
-      const YTState = window.YT.PlayerState;
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YTState.PLAYING) {
-        const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-        if (cur < t.startAt - 2) ytPlayer.seekTo(t.startAt, true);
-        ytPlayer.playVideo();
-      }
-      setPlayingUI(true);
-    }
-  }
-
-  if (letterSongBtn) {
-    letterSongBtn.addEventListener("click", () => {
-      unlockParentAudioContext();
-      if (currentTrackKey !== "letterSong") {
-        switchToTrack("letterSong");
-      } else {
-        togglePlayPause();
-      }
-    });
-  }
 })();
 
 (() => {
