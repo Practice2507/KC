@@ -8,7 +8,6 @@
   <title>❄️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://www.youtube.com" />
   <link
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Dancing+Script:wght@600;700&display=swap"
     rel="stylesheet"
@@ -21,11 +20,6 @@
 
   <!-- Tuyết 3D tầng gần rơi phía trước -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- Trình phát YouTube nền (ẩn hoàn toàn phía sau tầng nền trời để chỉ phát tiếng, không che animation) -->
-  <div id="yt-player-host" class="yt-player-host" aria-hidden="true">
-    <div id="yt-player"></div>
-  </div>
 
   <!-- GIAI ĐOẠN 1: Nền cành thông & nơ nhung thật + Phong bì đỏ nhung viền ren thật -->
   <main id="landing-stage" class="stage christmas-velvet-bg stage--active">
@@ -74,33 +68,6 @@
             <p id="story-letter-sign" class="letter-sign">TH</p>
           </div>
         </article>
-
-        <!-- TRÌNH PHÁT NHẠC (nằm dưới thư trên điện thoại, cột phải trên máy tính) -->
-        <aside class="letter-music-aside" aria-label="Trình phát nhạc">
-          <div class="art-music-card">
-            <div class="art-cover-frame">
-              <img
-                id="song-cover-poster"
-                class="art-cover-poster"
-                src="assets/song-cover.jpg"
-                alt="Dangrangto & DONAL - hãy đến đây bên anh trong một chiều mùa thu..."
-              />
-              <div class="art-cover-vignette" aria-hidden="true"></div>
-            </div>
-
-            <div class="art-song-meta">
-              <div class="art-title-row">
-                <h2 id="music-song-title" class="art-song-title">hãy đến đây bên anh trong một chiều mùa thu...</h2>
-                <div class="eq-bars" id="eq-bars" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-              </div>
-              <p id="music-song-artist" class="art-song-artist">Dangrangto &amp; DONAL</p>
-            </div>
-
-            <p id="music-status-note" class="music-status-note" hidden></p>
-          </div>
-        </aside>
       </div>
     </div>
   </section>

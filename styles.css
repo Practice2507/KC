@@ -75,26 +75,6 @@ body:not(.is-landing) #snow-canvas {
   z-index: 50;
 }
 
-.yt-player-host {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 200px;
-  height: 200px;
-  opacity: 0.005;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.yt-player-host iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  pointer-events: none !important;
-}
-
 .stage {
   position: relative;
   min-height: 100vh;
@@ -237,16 +217,7 @@ body:not(.is-landing) #snow-canvas {
 }
 
 .letter-music-layout {
-  width: min(620px, 100%);
-  display: grid;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  align-items: start;
-  gap: 18px;
-}
-
-.letter-music-aside {
-  width: 100%;
+  width: min(640px, 100%);
   display: flex;
   justify-content: center;
 }
@@ -365,281 +336,11 @@ body:not(.is-landing) #snow-canvas {
 }
 
 /* =========================================
-   THẺ NHẠC BAN ĐÊM (GỌN TRÊN MOBILE, NGHỆ THUẬT TRÊN DESKTOP)
-========================================= */
-.art-music-card {
-  width: 100%;
-  background: linear-gradient(155deg, rgba(28, 30, 46, 0.94) 0%, rgba(21, 22, 34, 0.92) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-radius: 20px;
-  padding: 12px 14px;
-  border: 1px solid rgba(255, 232, 238, 0.14);
-  box-shadow:
-    0 18px 42px rgba(4, 6, 14, 0.5),
-    inset 0 1px 0 rgba(255, 240, 236, 0.06);
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 12px;
-}
-
-.art-cover-frame {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  overflow: hidden;
-  isolation: isolate;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 235, 238, 0.2);
-  background: #1a1215;
-}
-
-.art-cover-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.6s ease;
-}
-
-.art-cover-frame.is-playing .art-cover-poster {
-  transform: scale(1.05);
-}
-
-.art-cover-vignette {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 52%, rgba(16, 12, 18, 0.35) 100%);
-  pointer-events: none;
-}
-
-.art-song-meta {
-  grid-column: 2 / -1;
-  min-width: 0;
-  text-align: left;
-}
-
-.art-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.art-song-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.32;
-  color: var(--ink-ivory);
-  overflow-wrap: break-word;
-}
-
-.art-song-artist {
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-  margin-top: 2px;
-  font-weight: 400;
-}
-
-.eq-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  height: 12px;
-  flex-shrink: 0;
-}
-
-.eq-bars span {
-  width: 2.5px;
-  height: 4px;
-  border-radius: 99px;
-  background: var(--rose-blush);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .eq-bars.is-playing span:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
-  .eq-bars.is-playing span:nth-child(2) { animation: eqBounce 0.5s ease-in-out 0.15s infinite alternate; }
-  .eq-bars.is-playing span:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite alternate; }
-  .eq-bars.is-playing span:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.1s infinite alternate; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eq-bars.is-playing span {
-    height: 9px;
-  }
-}
-
-@keyframes eqBounce {
-  from { height: 4px; }
-  to { height: 12px; }
-}
-
-.art-controls {
-  grid-column: 3;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.art-play-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(145deg, var(--rose-accent), var(--crimson-warm));
-  color: #fff8f8;
-  font-size: 0.82rem;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 18px rgba(127, 36, 56, 0.36);
-  transition: transform 0.2s ease;
-}
-
-.art-play-btn:hover {
-  transform: scale(1.06);
-}
-
-.art-play-btn:focus-visible,
-.art-pill-btn:focus-visible {
-  outline: 2px solid var(--champagne);
-  outline-offset: 2px;
-}
-
-.art-pill-btn {
-  min-height: 34px;
-  background: rgba(242, 194, 204, 0.1);
-  border: 1px solid rgba(242, 194, 204, 0.24);
-  color: var(--rose-blush);
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.2s ease;
-}
-
-.art-pill-btn:hover {
-  background: rgba(242, 194, 204, 0.18);
-}
-
-.art-progress-wrap {
-  grid-column: 1 / 3;
-  width: 100%;
-  min-width: 0;
-}
-
-.art-seek-slider {
-  width: 100%;
-  height: 4px;
-  accent-color: var(--rose-blush);
-  cursor: pointer;
-}
-
-.art-time-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  color: var(--ink-soft);
-  margin-top: 3px;
-  font-weight: 500;
-}
-
-.music-status-note {
-  grid-column: 1 / -1;
-  font-size: 0.76rem;
-  line-height: 1.45;
-  color: var(--rose-blush);
-  background: rgba(127, 36, 56, 0.22);
-  border: 1px dashed rgba(242, 194, 204, 0.35);
-  border-radius: 10px;
-  padding: 8px 10px;
-  text-align: center;
-}
-
-/* =========================================
    RESPONSIVE (DESKTOP, TABLET & ĐIỆN THOẠI)
 ========================================= */
 @media (min-width: 960px) {
-  .letter-music-layout {
-    width: min(1000px, 94vw);
-    grid-template-columns: minmax(0, 620px) 310px;
-    justify-content: center;
-    align-items: start;
-    gap: 40px;
-  }
-
-  .evening-letter-card {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .evening-letter-inner {
     padding: 36px 38px 32px;
-  }
-
-  .letter-music-aside {
-    grid-column: 2;
-    grid-row: 1;
-    width: auto;
-    position: sticky;
-    top: 32px;
-  }
-
-  .art-music-card {
-    width: 310px;
-    border-radius: 24px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
-
-  .art-cover-frame {
-    width: 100%;
-    height: 196px;
-    border-radius: 16px;
-  }
-
-  .art-song-meta {
-    grid-column: auto;
-    text-align: center;
-  }
-
-  .art-title-row {
-    justify-content: center;
-  }
-
-  .art-song-title {
-    font-size: 1.04rem;
-  }
-
-  .art-progress-wrap {
-    grid-column: auto;
-  }
-
-  .art-controls {
-    grid-column: auto;
-    justify-content: center;
-    gap: 16px;
-  }
-
-  .art-play-btn {
-    width: 48px;
-    height: 48px;
-    font-size: 0.92rem;
-  }
-
-  .art-pill-btn {
-    font-size: 0.76rem;
-    padding: 6px 13px;
   }
 }
 
@@ -684,10 +385,6 @@ body:not(.is-landing) #snow-canvas {
     translate: none;
     scale: none;
   }
-
-  .art-cover-frame.is-playing .art-cover-poster {
-    transform: none;
-  }
 }
 
 @media (max-width: 420px) {
@@ -715,29 +412,5 @@ body:not(.is-landing) #snow-canvas {
 
   .letter-body p + p {
     margin-top: 1.35em;
-  }
-
-  .art-music-card {
-    padding: 10px 12px;
-    gap: 8px 10px;
-  }
-
-  .art-song-title {
-    font-size: 0.84rem;
-  }
-
-  .art-controls {
-    gap: 6px;
-  }
-
-  .art-pill-btn {
-    min-height: 32px;
-    padding: 4px 9px;
-    font-size: 0.7rem;
-  }
-
-  .art-play-btn {
-    width: 38px;
-    height: 38px;
   }
 }
